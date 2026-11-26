@@ -35,6 +35,7 @@ async def generate_attack_graph(
     format: str = "png",
     style: str = "ag_default",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
     group_by: str = "",
     collapse: str | list[str] | bool | None = None,
@@ -53,6 +54,8 @@ async def generate_attack_graph(
         style: Style preset ID (e.g. ag_default).
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
         group_by: Cluster hosts by a host field (e.g. 'zone'), or by network with
@@ -71,6 +74,7 @@ async def generate_attack_graph(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
             **grouping_options(group_by, collapse, max_nodes),
         )

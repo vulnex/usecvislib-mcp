@@ -143,6 +143,7 @@ _tool_modules = [
     "cloud_diagrams",
     "custom_diagrams",
     "export",
+    "interactive",
     "kill_chain",
     "maestro",
     "mermaid",

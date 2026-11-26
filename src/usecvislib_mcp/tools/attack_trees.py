@@ -39,6 +39,7 @@ async def generate_attack_tree(
     format: str = "png",
     style: str = "at_default",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
 ):
     """Generate an attack tree visualization from a configuration dictionary.
@@ -53,6 +54,8 @@ async def generate_attack_tree(
         style: Style preset ID (e.g. at_default, at_corporate, at_neon).
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
     """
@@ -64,6 +67,7 @@ async def generate_attack_tree(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
         )
     except Exception as e:

@@ -67,7 +67,9 @@ async def run_with_timeout(sync_fn, timeout: int | None = None) -> Any:
 
 
 # Allowed output formats for image generation
-ALLOWED_IMAGE_FORMATS = frozenset({"png", "pdf", "svg", "dot"})
+ALLOWED_IMAGE_FORMATS = frozenset({"png", "pdf", "svg", "dot", "html"})
+# html: the interactive page of an SVG-engine picture, at one of these detail levels
+DETAIL_LEVELS = frozenset({"full", "minimal"})
 
 
 def validate_format(fmt: str, allowed: frozenset = ALLOWED_IMAGE_FORMATS) -> None:
@@ -262,6 +264,11 @@ def resolve_render_options(
         raise ValueError(
             "shine post-processes Graphviz SVG: use format='svg' with render_engine='graphviz'"
         )
+    if fmt == "html" and render_engine != "svg":
+        raise ValueError(
+            "Format 'html' is the interactive page of an SVG-engine picture: "
+            "use render_engine='svg'"
+        )
     if render_engine == "graphviz":
         return styleid, {}
     if fmt == "dot":
@@ -281,9 +288,13 @@ async def build_visualization(
     styleid: str = "",
     render_engine: str = "graphviz",
     shine: bool = False,
+    details: str = "full",
     **viz_kwargs,
 ) -> Any:
     """Build a visualization using Pattern A classes (AttackTrees, AttackGraphs, etc.).
+
+    ``details`` sets the interactive model's detail level of format="html"
+    output: "full", or "minimal" (labels, kinds, severity and structure).
 
     1. Checks rate limit
     2. Creates temp config file from dict
@@ -293,6 +304,10 @@ async def build_visualization(
     6. Returns formatted result via OutputHandler
     """
     validate_format(fmt)
+    if details not in DETAIL_LEVELS:
+        raise ValueError(
+            f"Invalid details '{details}'. Allowed: {', '.join(sorted(DETAIL_LEVELS))}"
+        )
     styleid, engine_kwargs = resolve_render_options(viz_class, styleid, fmt, render_engine, shine)
     check_rate_limit(output_prefix)
     handler = OutputHandler()
@@ -311,6 +326,7 @@ async def build_visualization(
                 **engine_kwargs,
                 **viz_kwargs,
             )
+            viz.interactive_details = details
             viz.build()
         if shine:
             from usecvislib.svgengine import apply_shine_file

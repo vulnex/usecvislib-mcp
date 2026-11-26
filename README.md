@@ -2,7 +2,7 @@
 
 MCP (Model Context Protocol) server for the [USecVisLib](https://github.com/vulnex/usecvislib) security visualization library.
 
-Provides 65 tools, 19 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, cloud diagrams, binary analysis, privilege gradients, and more.
+Provides 66 tools, 19 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, cloud diagrams, binary analysis, privilege gradients, and more.
 
 See every template and style preset rendered in the **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -283,7 +283,7 @@ The [`agents/`](agents/) directory contains setup instructions for specific AI c
 | **OpenClaw** | [`agents/openclaw.md`](agents/openclaw.md) | YAML config |
 | **OpenAI Codex** | [`agents/openai.yaml`](agents/openai.yaml) | YAML dependency spec |
 
-Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 65 tools with identical function names.
+Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 66 tools with identical function names.
 
 ## Transport Options
 
@@ -328,7 +328,7 @@ Auth is ignored in `stdio` mode (local pipe — no network exposure).
 | `USECVISLIB_MCP_ALLOWED_INPUT_DIRS` | *(empty)* | Comma-separated allowed dirs for binary file access (unrestricted when empty) |
 | `USECVISLIB_MCP_RATE_LIMIT` | `60` | Max tool calls per minute per tool (0 = unlimited) |
 
-## Tools (65)
+## Tools (66)
 
 ### Render engines
 
@@ -337,6 +337,10 @@ The graph tools render with Graphviz by default. Pass `render_engine="svg"` to u
 `shine=True` post-processes Graphviz SVG output (modern font stack, drop shadows, hover emphasis). It needs `format="svg"` and the Graphviz engine, and is available for attack trees, attack graphs, threat models, privilege gradients, component diagrams, dependency graphs and MAESTRO.
 
 Every engine, view and preset is shown in the [gallery](https://vulnex.github.io/usecvislib-gallery/).
+
+### Interactive output (usecvislib 0.7.0)
+
+With `render_engine="svg"`, `format="html"` writes the interactive page: one offline HTML file with the picture, its data and the interactive UI (details on click, search, filters, overlays such as STRIDE or attack paths, attack-tree folding). `details="minimal"` leaves out the configuration data behind the picture (labels, kinds, severity and structure only) for sharing. `get_interactive_model` returns that data as JSON (nodes, edges and groups as drawn, with details and module views), so an assistant can reason about a picture without parsing SVG.
 
 ### Grouping, collapse and drift
 
@@ -480,6 +484,11 @@ Every engine, view and preset is shown in the [gallery](https://vulnex.github.io
 | `validate_maestro_threat_model` | Validate a MAESTRO configuration |
 | `get_maestro_stats` | Get statistics (threats by layer and severity, unmitigated threats) |
 | `export_maestro` | Convert to a STRIDE threat model, attack graph or privilege gradient config |
+
+### Interactive Model (1)
+| Tool | Description |
+|------|-------------|
+| `get_interactive_model` | The interactive model of an SVG-engine picture (ten modules): nodes, edges and groups as drawn with their details, filter facets and views (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, response metrics) |
 
 ## Resources (19)
 

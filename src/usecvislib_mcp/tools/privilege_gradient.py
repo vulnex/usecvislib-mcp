@@ -34,6 +34,7 @@ async def generate_privilege_gradient(
     format: str = "png",
     style: str = "pg_default",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
     group_by: str = "",
     collapse: str | list[str] | bool | None = None,
@@ -56,6 +57,8 @@ async def generate_privilege_gradient(
         render_engine: graphviz (default) or svg (the stdlib SVG engine: zones as
                clusters ordered by trust level, influence styles by type,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
         group_by: Group components within their zone by this component field
@@ -76,6 +79,7 @@ async def generate_privilege_gradient(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
             **grouping_options(group_by, collapse, max_nodes, keep, keep_ids),
         )

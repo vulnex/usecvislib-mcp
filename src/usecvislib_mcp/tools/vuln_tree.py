@@ -30,6 +30,7 @@ async def generate_vuln_tree(
     style: str = "vt_default",
     mode: str = "tree",
     render_engine: str = "graphviz",
+    details: str = "full",
 ):
     """Generate a vulnerability dependency tree from a configuration dictionary.
 
@@ -51,6 +52,8 @@ async def generate_vuln_tree(
               to any CVE), or critical_path (paths to high/critical CVEs).
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
     """
     try:
         if mode not in SUPPORTED_MODES:
@@ -62,6 +65,7 @@ async def generate_vuln_tree(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             mode=mode,
         )
     except Exception as e:

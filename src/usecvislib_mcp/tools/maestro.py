@@ -38,6 +38,7 @@ async def generate_maestro_threat_model(
     style: str = "ma_default",
     view: str = "layered",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
 ):
     """Generate a MAESTRO threat model for an agentic AI system.
@@ -61,6 +62,8 @@ async def generate_maestro_threat_model(
               severity matrix, Matplotlib).
         render_engine: graphviz (default) or svg. The SVG engine supports
                the graph view only.
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
     """
@@ -80,6 +83,7 @@ async def generate_maestro_threat_model(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
             view=view,
         )

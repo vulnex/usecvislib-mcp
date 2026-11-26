@@ -30,6 +30,7 @@ async def generate_incident_timeline(
     style: str = "tl_default",
     mode: str = "swimlane",
     render_engine: str = "graphviz",
+    details: str = "full",
 ):
     """Generate an incident timeline from a configuration dictionary.
 
@@ -49,6 +50,8 @@ async def generate_incident_timeline(
         mode: Layout — swimlane (default), gantt, vertical, or compact.
         render_engine: graphviz (default; the timeline is drawn with Matplotlib)
                or svg (the stdlib SVG engine: interactive, self-contained SVG).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
     """
     try:
         if mode not in SUPPORTED_MODES:
@@ -62,6 +65,7 @@ async def generate_incident_timeline(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             mode=mode,
         )
     except Exception as e:

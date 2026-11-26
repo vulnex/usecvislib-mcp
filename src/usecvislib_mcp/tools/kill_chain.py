@@ -28,6 +28,7 @@ async def generate_kill_chain(
     format: str = "png",
     style: str = "kc_default",
     render_engine: str = "graphviz",
+    details: str = "full",
 ):
     """Generate a kill chain / MITRE ATT&CK visualization from a configuration dictionary.
 
@@ -47,10 +48,18 @@ async def generate_kill_chain(
                sv_dark, sv_neon, sv_corporate, sv_minimal with the SVG engine).
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
     """
     try:
         return await build_visualization(
-            KillChain, config, "kill_chain", fmt=format, styleid=style, render_engine=render_engine
+            KillChain,
+            config,
+            "kill_chain",
+            fmt=format,
+            styleid=style,
+            render_engine=render_engine,
+            details=details,
         )
     except Exception as e:
         return format_error(e)

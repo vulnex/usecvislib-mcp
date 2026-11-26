@@ -31,6 +31,7 @@ async def generate_threat_model(
     style: str = "tm_default",
     engine: str = "usecvislib",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
 ):
     """Generate a threat model Data Flow Diagram from a configuration dictionary.
@@ -46,6 +47,8 @@ async def generate_threat_model(
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets). It
                draws the DFD only and bypasses the pytm analysis engine.
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
     """
@@ -61,6 +64,7 @@ async def generate_threat_model(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
             engine=engine,
         )

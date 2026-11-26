@@ -116,6 +116,8 @@ def test_tools_registered():
         "validate_maestro_threat_model",
         "get_maestro_stats",
         "export_maestro",
+        # Interactive model (1): requires usecvislib >= 0.7.0
+        "get_interactive_model",
     }
 
     # Core tools must always be present

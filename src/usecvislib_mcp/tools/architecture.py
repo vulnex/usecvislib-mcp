@@ -30,6 +30,7 @@ async def generate_component_diagram(
     format: str = "png",
     style: str = "cd_default",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
 ):
     """Generate a component diagram from a configuration dictionary.
@@ -46,6 +47,8 @@ async def generate_component_diagram(
                sv_* presets with the SVG engine).
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
     """
@@ -57,6 +60,7 @@ async def generate_component_diagram(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
         )
     except Exception as e:
@@ -106,6 +110,7 @@ async def generate_dependency_graph(
     format: str = "png",
     style: str = "dg_default",
     render_engine: str = "graphviz",
+    details: str = "full",
     shine: bool = False,
 ):
     """Generate a dependency graph from a configuration dictionary.
@@ -122,6 +127,8 @@ async def generate_dependency_graph(
                sv_* presets with the SVG engine).
         render_engine: graphviz (default) or svg (the stdlib SVG engine: interactive,
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
+        details: format='html' only (the interactive page, needs render_engine='svg'):
+               full (default) or minimal (labels, kinds, severity and structure, for sharing).
         shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
                hover). Requires format='svg' and render_engine='graphviz'.
     """
@@ -133,6 +140,7 @@ async def generate_dependency_graph(
             fmt=format,
             styleid=style,
             render_engine=render_engine,
+            details=details,
             shine=shine,
         )
     except Exception as e:
