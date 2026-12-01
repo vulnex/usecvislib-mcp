@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-02
 
-Requires usecvislib 0.7.0.
+Requires usecvislib 0.7.0. Also ships the 0.5.0 changes below (0.5.0 was not released on its own).
 
 ### Added
 - `get_interactive_model` (66 tools in total): the interactive model of an SVG-engine picture as JSON, for any of the ten SVG-engine modules. Nodes, edges and groups exactly as drawn, with each module's details (threats, mitigations, CVEs, incidents...), filter facets and views (attack paths and critical nodes, STRIDE, coverage, impact, inversions, cycles, cross-layer chains, response metrics). Options: `style`, `details` (`full` / `minimal`), and the module's drawing options (`mode`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`).
@@ -24,7 +24,7 @@ Requires usecvislib 0.7.0.
 ### Changed
 - Requires usecvislib >= 0.7.0; CI installs usecvislib v0.7.0.
 
-## [0.5.0] - Unreleased
+## [0.5.0] - Not released separately (shipped in 0.6.0)
 
 Requires usecvislib 0.6.1.
 
