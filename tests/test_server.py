@@ -125,6 +125,10 @@ def test_tools_registered():
         "generate_section_map",
         "validate_section_map",
         "get_section_map_stats",
+        # Engagements (2) and HTML reports (1): require usecvislib >= 0.7.0
+        "generate_engagement",
+        "validate_engagement",
+        "generate_html_report",
     }
 
     # Core tools must always be present

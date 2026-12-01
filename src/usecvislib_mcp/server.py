@@ -143,6 +143,7 @@ _tool_modules = [
     "binary_analysis",
     "cloud_diagrams",
     "custom_diagrams",
+    "engagement",
     "export",
     "interactive",
     "kill_chain",

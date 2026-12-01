@@ -2,7 +2,7 @@
 
 MCP (Model Context Protocol) server for the [USecVisLib](https://github.com/vulnex/usecvislib) security visualization library.
 
-Provides 72 tools, 21 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, matrix scorecards, binary section maps, cloud diagrams, binary analysis, privilege gradients, and more.
+Provides 75 tools, 21 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, matrix scorecards, binary section maps, cloud diagrams, binary analysis, privilege gradients, and more.
 
 See every template and style preset rendered in the **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -20,7 +20,7 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 - [Transport Options](#transport-options)
 - [Authentication](#authentication)
 - [Configuration Reference](#configuration-reference)
-- [Tools (72)](#tools-72)
+- [Tools (75)](#tools-75)
   - [Render engines](#render-engines)
 - [Resources (21)](#resources-21)
 - [Prompts (10)](#prompts-10)
@@ -283,7 +283,7 @@ The [`agents/`](agents/) directory contains setup instructions for specific AI c
 | **OpenClaw** | [`agents/openclaw.md`](agents/openclaw.md) | YAML config |
 | **OpenAI Codex** | [`agents/openai.yaml`](agents/openai.yaml) | YAML dependency spec |
 
-Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 72 tools with identical function names.
+Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 75 tools with identical function names.
 
 ## Transport Options
 
@@ -328,7 +328,7 @@ Auth is ignored in `stdio` mode (local pipe — no network exposure).
 | `USECVISLIB_MCP_ALLOWED_INPUT_DIRS` | *(empty)* | Comma-separated allowed dirs for binary file access (unrestricted when empty) |
 | `USECVISLIB_MCP_RATE_LIMIT` | `60` | Max tool calls per minute per tool (0 = unlimited) |
 
-## Tools (72)
+## Tools (75)
 
 ### Render engines
 
@@ -498,6 +498,13 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `generate_section_map` | Generate a binary's sections and segments with the entropy you measured (bars by band, small-sample and too-small marks, verdict line); SVG engine only |
 | `validate_section_map` | Validate a section map configuration |
 | `get_section_map_stats` | Get statistics (regions per entropy band, highest entropy, regions in the top band) |
+
+### Engagements and Reports (3)
+| Tool | Description |
+|------|-------------|
+| `generate_engagement` | Build the pictures of one assessment together (inline configs) and link what they share (CVE, CWE, ATT&CK, ATLAS ids, same-named elements): one offline HTML page with a tab per picture, or JSON |
+| `validate_engagement` | Validate an engagement's pictures and each picture's configuration |
+| `generate_html_report` | A picture as an HTML report: the interactive page with the module's findings tables, title, classification banner, footer, logo (data URI) and redacted field labels |
 
 ### Interactive Model (1)
 | Tool | Description |
