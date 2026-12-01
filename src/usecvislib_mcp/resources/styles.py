@@ -37,6 +37,8 @@ STYLE_CONFIG_MAP = {
     "incident-timeline": "config_timeline.tml",
     "vuln-tree": "config_vulntree.tml",
     "maestro": "config_maestro.tml",
+    "matrix": "config_matrix.tml",
+    "section-map": "config_sectionmap.tml",
 }
 
 

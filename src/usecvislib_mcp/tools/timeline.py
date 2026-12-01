@@ -16,7 +16,7 @@
 import json
 
 from usecvislib import IncidentTimeline
-from usecvislib.timeline import SUPPORTED_MODES
+from usecvislib.timeline import SUPPORTED_AXES, SUPPORTED_MODES, SUPPORTED_TIME_FORMATS
 
 from ..helpers import build_and_analyze, build_visualization, format_error, log_tool_call
 from ..server import mcp
@@ -31,6 +31,8 @@ async def generate_incident_timeline(
     mode: str = "swimlane",
     render_engine: str = "graphviz",
     details: str = "full",
+    axis: str = "",
+    time_format: str = "",
 ):
     """Generate an incident timeline from a configuration dictionary.
 
@@ -38,8 +40,9 @@ async def generate_incident_timeline(
     durations, ATT&CK technique tags and response-phase bands. The config
     should contain an 'incident' section (name, id, analyst), 'events' (id,
     timestamp ISO-8601, title, severity critical|high|medium|low|info, lane,
-    optional duration, technique, source) and optional 'phases' (name,
-    start, end, color).
+    optional duration, technique, source, attrs = your own data-* attributes on
+    the drawn event) and optional 'phases' (name, start, end, color). For a
+    program run of milliseconds to minutes use axis='relative' (or 'ordinal').
 
     Args:
         config: Incident timeline configuration dict.
@@ -52,8 +55,22 @@ async def generate_incident_timeline(
                or svg (the stdlib SVG engine: interactive, self-contained SVG).
         details: format='html' only (the interactive page, needs render_engine='svg'):
                full (default) or minimal (labels, kinds, severity and structure, for sharing).
+        axis: time (clock time), relative (offsets from the first event, ticks from
+               1 ms up: +0 ms, +200 ms, +5 s, +2:05) or ordinal (one slot per event in
+               time order, for bursts in a long run; SVG engine, Matplotlib draws
+               relative). "" keeps the config's incident.axis (default time).
+        time_format: tick and vertical-mode labels: clock, relative (+0.42 s), none, or
+               a strftime pattern such as "%H:%M:%S.%f". "" keeps the config's
+               incident.time_format (default: clock, relative on a relative/ordinal axis).
     """
     try:
+        if axis and axis not in SUPPORTED_AXES:
+            raise ValueError(f"Invalid axis '{axis}'. Allowed: {', '.join(SUPPORTED_AXES)}")
+        if time_format and "%" not in time_format and time_format not in SUPPORTED_TIME_FORMATS:
+            raise ValueError(
+                f"Invalid time_format '{time_format}'. Allowed: "
+                f"{', '.join(SUPPORTED_TIME_FORMATS)} or a strftime pattern"
+            )
         if mode not in SUPPORTED_MODES:
             raise ValueError(f"Invalid mode '{mode}'. Allowed: {', '.join(SUPPORTED_MODES)}")
         if format == "dot":
@@ -67,6 +84,8 @@ async def generate_incident_timeline(
             render_engine=render_engine,
             details=details,
             mode=mode,
+            axis=axis or None,
+            time_format=time_format or None,
         )
     except Exception as e:
         return format_error(e)

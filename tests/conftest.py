@@ -279,6 +279,16 @@ skip_no_maestro = pytest.mark.skipif(
     reason="usecvislib.MaestroThreatModel not available",
 )
 
+skip_no_matrix = pytest.mark.skipif(
+    not _can_import("MatrixChart"),
+    reason="usecvislib.MatrixChart not available (usecvislib >= 0.7.0)",
+)
+
+skip_no_section_map = pytest.mark.skipif(
+    not _can_import("SectionMap"),
+    reason="usecvislib.SectionMap not available (usecvislib >= 0.7.0)",
+)
+
 skip_no_export = pytest.mark.skipif(
     not _can_import("ComponentDiagram", "DependencyGraph", "PrivilegeGradient"),
     reason="Export tools require ComponentDiagram, DependencyGraph, and PrivilegeGradient",
@@ -554,3 +564,42 @@ def sample_maestro_config():
         ],
         "catalog": {"mode": "auto"},
     }
+
+
+@pytest.fixture
+def sample_matrix_config():
+    """A small hardening scorecard: default states, one left-out cell, attrs."""
+    return {
+        "matrix": {"name": "Hardening scorecard", "row_header": "binary", "default_state": "na"},
+        "rows": [
+            {
+                "id": "bin-1",
+                "label": "agent (x86_64)",
+                "attrs": {"data-record": "bin-1"},
+                "cells": {
+                    "pie": {"state": "present", "tooltip": "ET_DYN"},
+                    "nx": "absent",
+                    "relro": "partial",
+                },
+            },
+            {"id": "bin-2", "label": "agent (arm64)", "cells": {"pie": "present", "nx": "absent"}},
+        ],
+    }
+
+
+@pytest.fixture
+def sample_section_map_config():
+    """Two regions as measured by the caller: a small sample and one too small to measure."""
+    return {
+        "sections": {
+            "title": "Sections and entropy",
+            "verdict": {"text": "not packed", "status": "ok"},
+        },
+        "regions": [
+            {"name": ".text", "kind": "section", "offset": 4432, "size": 852, "flags": "rx",
+             "entropy": 5.63, "small_sample": True, "attrs": {"data-record": "s-1"}},
+            {"name": "LOAD[3]", "kind": "segment", "offset": 4096, "size": 1197, "flags": "rx",
+             "entropy": 7.9},
+            {"name": ".init", "offset": 4096, "size": 27, "flags": "rx", "entropy": None},
+        ],
+    }  # fmt: skip

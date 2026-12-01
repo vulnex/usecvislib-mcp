@@ -118,6 +118,13 @@ def test_tools_registered():
         "export_maestro",
         # Interactive model (1): requires usecvislib >= 0.7.0
         "get_interactive_model",
+        # Matrix (3) and section map (3): require usecvislib >= 0.7.0
+        "generate_matrix",
+        "validate_matrix",
+        "get_matrix_stats",
+        "generate_section_map",
+        "validate_section_map",
+        "get_section_map_stats",
     }
 
     # Core tools must always be present

@@ -696,6 +696,13 @@ RENDER_ENGINE_NOTE = (
     "https://vulnex.github.io/usecvislib-gallery/"
 )
 
+ATTRS_FIELD = {
+    "type": "table",
+    "description": "Your own data-* attributes on the drawn element, e.g. "
+    "{'data-record': 'r-1'}: names data- plus lower-case letters, digits and dashes; "
+    "the picture's own names (data-node-id, data-kind, ...) are refused",
+}
+
 KILL_CHAIN_SCHEMA = {
     "description": "Configuration schema for kill chain / MITRE ATT&CK visualizations",
     "format": "TOML, JSON, or YAML",
@@ -716,6 +723,15 @@ KILL_CHAIN_SCHEMA = {
                 "phases": {
                     "type": "list of strings",
                     "description": "Phase order (framework = custom)",
+                },
+                "legend": {
+                    "type": "table",
+                    "description": "Optional coverage wording: full (default 'Detected + "
+                    "Mitigated'), partial ('Partial coverage'), none ('No coverage'), detected, "
+                    "mitigated (chip key and details fields), chip_detected ('D'), "
+                    "chip_mitigated ('M'). E.g. detected = 'observed' for the techniques a "
+                    "sample was seen using; renames the legend, chips, details, coverage "
+                    "filter and report section",
                 },
             },
         },
@@ -772,6 +788,20 @@ INCIDENT_TIMELINE_SCHEMA = {
                 "name": {"type": "string", "required": True},
                 "id": {"type": "string"},
                 "analyst": {"type": "string"},
+                "axis": {
+                    "type": "string",
+                    "default": "time",
+                    "values": ["time", "relative", "ordinal"],
+                    "description": "time = clock axis; relative = offsets from the first "
+                    "event with ticks from 1 ms up (runs of milliseconds to minutes); ordinal = "
+                    "one slot per event in time order (bursts in a long run; SVG engine)",
+                },
+                "time_format": {
+                    "type": "string",
+                    "default": "clock (relative on a relative or ordinal axis)",
+                    "values": ["clock", "relative", "none", "a strftime pattern"],
+                    "description": "Tick and vertical-mode labels, e.g. '+0.42 s' for relative",
+                },
             },
         },
         "events": {
@@ -810,6 +840,7 @@ INCIDENT_TIMELINE_SCHEMA = {
                 "source": {"type": "string", "description": "Detection source, e.g. EDR, UEBA"},
                 "description": {"type": "string"},
                 "indicators": {"type": "list of strings"},
+                "attrs": ATTRS_FIELD,
             },
         },
         "phases": {
@@ -1035,3 +1066,136 @@ def get_vuln_tree_schema() -> str:
 def get_maestro_schema() -> str:
     """Configuration schema documentation for MAESTRO agentic-AI threat models."""
     return json.dumps(MAESTRO_SCHEMA, indent=2)
+
+
+# ── 0.6.0 Schemas (usecvislib 0.7.0 views) ──────────────────────────
+
+MATRIX_SCHEMA = {
+    "description": "Configuration schema for matrix / scorecard charts (mode 13): rows by "
+    "columns, each cell in a named state",
+    "format": "TOML, JSON, or YAML",
+    "sections": {
+        "matrix": {
+            "fields": {
+                "name": {"type": "string", "description": "Title ('' for none)"},
+                "row_header": {"type": "string", "description": "Heading over the row labels"},
+                "columns": {
+                    "type": "list of column ids",
+                    "description": "Order; default: the rows' cells, first seen first",
+                },
+                "column_labels": {"type": "dict column id -> label"},
+                "column_tooltips": {"type": "dict column id -> tooltip"},
+                "default_state": {
+                    "type": "string",
+                    "description": "State of a cell a row leaves out (default: empty)",
+                },
+                "worst_state": {
+                    "type": "string",
+                    "description": "What findings count (default: the last state that is not "
+                    "unknown or na)",
+                },
+                "cell_text": {
+                    "type": "string",
+                    "default": "label",
+                    "values": ["label", "letter", "none"],
+                },
+            },
+        },
+        "states": {
+            "type": "dict of dicts keyed by state id, listed best to worst",
+            "description": "Optional; default: present, partial, absent, unknown, na "
+            "(label 'n/a'; cells may say 'n/a')",
+            "value_fields": {
+                "label": {"type": "string"},
+                "color": {"type": "string", "required": True},
+                "text_color": {
+                    "type": "string",
+                    "description": "Default: the more readable of white and dark on the color",
+                },
+            },
+        },
+        "rows": {
+            "type": "list of objects",
+            "fields": {
+                "id": {"type": "string", "required": True},
+                "label": {"type": "string"},
+                "tooltip": {"type": "string"},
+                "attrs": ATTRS_FIELD,
+                "cells": {
+                    "type": "dict column id -> a state, or {state, tooltip, attrs}",
+                },
+            },
+        },
+    },
+    "styles": ["sv_default", "sv_dark", "sv_print", "sv_corporate", "sv_minimal"],
+    "render_engine": "Always the SVG engine (no dot output).",
+}
+
+SECTION_MAP_SCHEMA = {
+    "description": "Configuration schema for section maps: a binary's sections and segments "
+    "with the entropy you measured (the library never reads the binary)",
+    "format": "TOML, JSON, or YAML",
+    "sections": {
+        "sections": {
+            "fields": {
+                "title": {"type": "string", "default": "Sections and entropy"},
+                "verdict": {
+                    "type": "string, or {text, status, tooltip, attrs}",
+                    "description": "Line under the title; status ok (green), warn (amber), "
+                    "bad (red) or info",
+                },
+                "max_rows": {
+                    "type": "integer",
+                    "default": 0,
+                    "description": "Rows drawn ('+N more' past it); 0 = all",
+                },
+                "size_format": {"type": "string", "default": "bytes", "values": ["bytes", "human"]},
+                "notes": {
+                    "type": "{small_sample, too_small}",
+                    "description": "Footnote wording for * and 'too small'",
+                },
+            },
+        },
+        "bands": {
+            "type": "list of [upper bound, label, color]",
+            "description": "Ascending, the last 8.0. Default: [4.0, padding, tables, strings, "
+            "#93c5fd], [6.5, code and data, #2563eb], [7.2, near-compressed, #d97706], "
+            "[8.0, compressed or encrypted, #b91c1c]",
+        },
+        "regions": {
+            "type": "list of objects",
+            "fields": {
+                "name": {"type": "string", "required": True},
+                "kind": {
+                    "type": "string",
+                    "default": "section",
+                    "description": "section, segment (drawn bold) or another word",
+                },
+                "offset": {"type": "integer"},
+                "size": {"type": "integer"},
+                "flags": {"type": "string", "description": "e.g. r, rw, rx"},
+                "entropy": {
+                    "type": "number 0-8 or null",
+                    "description": "null or missing: 'too small', no bar",
+                },
+                "small_sample": {"type": "boolean", "description": "Lighter bar, value marked *"},
+                "tooltip": {"type": "string", "description": "Default: built from the fields"},
+                "attrs": ATTRS_FIELD,
+            },
+        },
+    },
+    "styles": ["sv_default", "sv_dark", "sv_print", "sv_corporate", "sv_minimal"],
+    "render_engine": "Always the SVG engine (no dot output); no CLI mode.",
+}
+
+
+@mcp.resource("usecvislib://schemas/matrix")
+def get_matrix_schema() -> str:
+    """Configuration schema documentation for matrix / scorecard charts."""
+    return json.dumps(MATRIX_SCHEMA, indent=2)
+
+
+@mcp.resource("usecvislib://schemas/section-map")
+def get_section_map_schema() -> str:
+    """Configuration schema documentation for section maps (a binary's sections and entropy)."""
+    return json.dumps(SECTION_MAP_SCHEMA, indent=2)

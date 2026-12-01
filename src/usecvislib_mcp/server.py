@@ -47,6 +47,7 @@ def _build_server() -> FastMCP:
             "privilege gradient graphs, custom diagrams, component diagrams, "
             "dependency graphs, kill chains (MITRE ATT&CK), incident timelines, "
             "vulnerability dependency trees, MAESTRO agentic-AI threat models, "
+            "matrix scorecards, binary section maps (entropy), "
             "and utility tools via the USecVisLib library. Most graph tools take "
             "render_engine='svg' for self-contained interactive SVG. Rendered "
             "examples of every template and style preset: "
@@ -146,8 +147,10 @@ _tool_modules = [
     "interactive",
     "kill_chain",
     "maestro",
+    "matrix",
     "mermaid",
     "privilege_gradient",
+    "section_map",
     "threat_models",
     "timeline",
     "utilities",

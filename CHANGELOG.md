@@ -13,6 +13,12 @@ Requires usecvislib 0.7.0.
 - `get_interactive_model` (66 tools in total): the interactive model of an SVG-engine picture as JSON, for any of the ten SVG-engine modules. Nodes, edges and groups exactly as drawn, with each module's details (threats, mitigations, CVEs, incidents...), filter facets and views (attack paths and critical nodes, STRIDE, coverage, impact, inversions, cycles, cross-layer chains, response metrics). Options: `style`, `details` (`full` / `minimal`), and the module's drawing options (`mode`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`).
 - `format="html"` on the ten SVG-engine `generate_*` tools (with `render_engine="svg"`): the interactive page, one offline HTML file. New `details` parameter (`full` / `minimal`) for it.
 
+- Matrix / scorecard tools (72 tools in total): `generate_matrix`, `validate_matrix`, `get_matrix_stats`. Rows by columns, each cell in a named state (default: present, partial, absent, unknown, n/a), with tooltips and your own `data-*` attributes on rows and cells. SVG engine only; formats png, pdf, svg and html. `batch_process` takes `module_type="matrix"`.
+- Section map tools: `generate_section_map`, `validate_section_map`, `get_section_map_stats`. A binary's sections and segments with the entropy the caller measured (bars by entropy band, small-sample and too-small marks, a verdict line). SVG engine only.
+- `get_interactive_model` covers `matrix` and `section_map`, and takes the timeline's `axis` / `time_format` options.
+- `generate_incident_timeline`: `axis` (`time`, `relative`, `ordinal`) and `time_format` (`clock`, `relative`, `none` or a strftime pattern), for runs that last milliseconds to minutes.
+- Schema resources `usecvislib://schemas/matrix` and `usecvislib://schemas/section-map` (21 resources); the kill chain schema documents `killchain.legend`, the timeline schema `axis`, `time_format` and event `attrs`; styles for `matrix` and `section-map`.
+
 ### Changed
 - Requires usecvislib >= 0.7.0; CI installs usecvislib v0.7.0.
 

@@ -2,7 +2,7 @@
 
 MCP (Model Context Protocol) server for the [USecVisLib](https://github.com/vulnex/usecvislib) security visualization library.
 
-Provides 66 tools, 19 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, cloud diagrams, binary analysis, privilege gradients, and more.
+Provides 72 tools, 21 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, matrix scorecards, binary section maps, cloud diagrams, binary analysis, privilege gradients, and more.
 
 See every template and style preset rendered in the **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -20,9 +20,9 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 - [Transport Options](#transport-options)
 - [Authentication](#authentication)
 - [Configuration Reference](#configuration-reference)
-- [Tools (65)](#tools-65)
+- [Tools (72)](#tools-72)
   - [Render engines](#render-engines)
-- [Resources (19)](#resources-19)
+- [Resources (21)](#resources-21)
 - [Prompts (10)](#prompts-10)
 - [Companion Skill](#companion-skill)
 - [Development](#development)
@@ -283,7 +283,7 @@ The [`agents/`](agents/) directory contains setup instructions for specific AI c
 | **OpenClaw** | [`agents/openclaw.md`](agents/openclaw.md) | YAML config |
 | **OpenAI Codex** | [`agents/openai.yaml`](agents/openai.yaml) | YAML dependency spec |
 
-Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 66 tools with identical function names.
+Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 72 tools with identical function names.
 
 ## Transport Options
 
@@ -328,7 +328,7 @@ Auth is ignored in `stdio` mode (local pipe — no network exposure).
 | `USECVISLIB_MCP_ALLOWED_INPUT_DIRS` | *(empty)* | Comma-separated allowed dirs for binary file access (unrestricted when empty) |
 | `USECVISLIB_MCP_RATE_LIMIT` | `60` | Max tool calls per minute per tool (0 = unlimited) |
 
-## Tools (66)
+## Tools (72)
 
 ### Render engines
 
@@ -458,7 +458,7 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 ### Kill Chain / MITRE ATT&CK (4)
 | Tool | Description |
 |------|-------------|
-| `generate_kill_chain` | Generate a kill chain (Cyber Kill Chain, ATT&CK tactics, ATLAS tactics or custom phases) |
+| `generate_kill_chain` | Generate a kill chain (Cyber Kill Chain, ATT&CK tactics, ATLAS tactics or custom phases); `killchain.legend` in the config renames the coverage wording (e.g. "observed") |
 | `validate_kill_chain` | Validate a kill chain configuration |
 | `get_kill_chain_stats` | Get statistics (techniques, detection and mitigation coverage) |
 | `analyze_kill_chain_coverage` | List undetected, unmitigated and critical-gap techniques |
@@ -466,7 +466,7 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 ### Incident Timeline (3)
 | Tool | Description |
 |------|-------------|
-| `generate_incident_timeline` | Generate an incident timeline (swimlane, gantt, vertical, compact) |
+| `generate_incident_timeline` | Generate an incident timeline (swimlane, gantt, vertical, compact); `axis` (time, relative, ordinal) and `time_format` (clock, relative, none, strftime) for runs of milliseconds to minutes |
 | `validate_incident_timeline` | Validate an incident timeline configuration |
 | `get_incident_timeline_stats` | Get statistics (severity breakdown, time to detect/contain/resolve) |
 
@@ -485,12 +485,26 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `get_maestro_stats` | Get statistics (threats by layer and severity, unmitigated threats) |
 | `export_maestro` | Convert to a STRIDE threat model, attack graph or privilege gradient config |
 
+### Matrix / Scorecard (3)
+| Tool | Description |
+|------|-------------|
+| `generate_matrix` | Generate a matrix: rows by columns, each cell in a named state (hardening scorecards, control coverage); SVG engine only |
+| `validate_matrix` | Validate a matrix configuration |
+| `get_matrix_stats` | Get statistics (cells per state, column and row; the weakest columns) |
+
+### Section Map (3)
+| Tool | Description |
+|------|-------------|
+| `generate_section_map` | Generate a binary's sections and segments with the entropy you measured (bars by band, small-sample and too-small marks, verdict line); SVG engine only |
+| `validate_section_map` | Validate a section map configuration |
+| `get_section_map_stats` | Get statistics (regions per entropy band, highest entropy, regions in the top band) |
+
 ### Interactive Model (1)
 | Tool | Description |
 |------|-------------|
-| `get_interactive_model` | The interactive model of an SVG-engine picture (ten modules): nodes, edges and groups as drawn with their details, filter facets and views (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, response metrics) |
+| `get_interactive_model` | The interactive model of an SVG-engine picture (twelve modules, including `matrix` and `section_map`): nodes, edges and groups as drawn with their details, filter facets and views (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, response metrics, matrix states, entropy bands) |
 
-## Resources (19)
+## Resources (21)
 
 | URI Pattern | Description |
 |-------------|-------------|
@@ -513,6 +527,8 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `usecvislib://schemas/incident-timeline` | Incident timeline config schema |
 | `usecvislib://schemas/vuln-tree` | Vulnerability dependency tree config schema |
 | `usecvislib://schemas/maestro` | MAESTRO agentic-AI threat model config schema |
+| `usecvislib://schemas/matrix` | Matrix / scorecard config schema |
+| `usecvislib://schemas/section-map` | Section map config schema |
 
 ## Prompts (10)
 

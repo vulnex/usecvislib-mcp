@@ -20,6 +20,7 @@ cycles, impact, cross-layer chains, response metrics): what an assistant
 needs to reason about a picture without parsing SVG.
 """
 
+import importlib
 import json
 import tempfile
 from pathlib import Path
@@ -38,11 +39,19 @@ from ..helpers import (
 from ..server import mcp
 
 # Module options the interactive model honours (the picture it describes is drawn with them)
-OPTION_KEYS = frozenset({"mode", "view", "group_by", "collapse", "max_nodes", "keep", "keep_ids"})
+OPTION_KEYS = frozenset(
+    {"mode", "view", "group_by", "collapse", "max_nodes", "keep", "keep_ids", "axis", "time_format"}
+)
 
 
 def _svg_modules() -> dict[str, type]:
-    return {m.key: m.load() for m in registry.svg_modules()}
+    modules = {m.key: m.load() for m in registry.svg_modules()}
+    # SVG views with no CLI mode (usecvislib's registry.LIBRARY_VIEWS): the section map
+    library_views = getattr(registry, "LIBRARY_VIEWS", {})
+    if "SectionMap" in library_views:
+        module_path, _, name = library_views["SectionMap"].partition(":")
+        modules["section_map"] = getattr(importlib.import_module(module_path), name)
+    return modules
 
 
 @mcp.tool()
@@ -66,20 +75,22 @@ async def get_interactive_model(
     module views: attack_paths and critical (attack graphs), stride (threat
     models), coverage (kill chains), impact (vuln trees), inversions
     (privilege gradients), cycles (dependency graphs), chains (MAESTRO),
-    metrics (incident timelines).
+    metrics (incident timelines), state and worst_state (matrices), band and
+    top_band (section maps), and facet_labels (the wording of filter values).
 
     Args:
         module: attack_tree, threat_model, attack_graph, privilege_gradient,
             component_diagram, dependency_graph, kill_chain, incident_timeline,
-            vuln_tree or maestro.
+            vuln_tree, maestro, matrix or section_map.
         config: The module's configuration dict (as for its generate_* tool).
         style: SVG engine style preset (sv_default, sv_dark, ...); "" for the default.
         details: full (default), or minimal (labels, kinds, severity and structure).
         options: The module's drawing options: mode (incident_timeline: swimlane,
             gantt, vertical, compact; vuln_tree: tree, vulnerable_only,
-            critical_path), group_by / collapse / max_nodes (attack_graph,
-            privilege_gradient), keep / keep_ids (privilege_gradient). MAESTRO
-            is always the graph view.
+            critical_path), axis / time_format (incident_timeline: time, relative,
+            ordinal / clock, relative, none), group_by / collapse / max_nodes
+            (attack_graph, privilege_gradient), keep / keep_ids
+            (privilege_gradient). MAESTRO is always the graph view.
 
     Returns:
         The model as JSON (schema: usecvislib/models/interactive_model.schema.json).

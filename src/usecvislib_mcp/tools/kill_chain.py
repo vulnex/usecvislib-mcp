@@ -39,7 +39,10 @@ async def generate_kill_chain(
     framework = kill_chain | attack | atlas | custom, phases for custom),
     'techniques' keyed by ID (name, phase, severity, detected, mitigated;
     inferred = true marks a hypothesis, drawn faded and dashed) and optional
-    'incidents' (id, name, techniques in order).
+    'incidents' (id, name, techniques in order). An optional 'killchain.legend'
+    table renames the coverage wording (full, partial, none, detected,
+    mitigated, chip_detected, chip_mitigated), e.g. detected = "observed" when
+    the techniques are those a sample was seen using.
 
     Args:
         config: Kill chain configuration dict.
