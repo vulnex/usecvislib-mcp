@@ -25,6 +25,7 @@ from usecvislib import (
     IncidentTimeline,
     KillChain,
     MaestroThreatModel,
+    MatrixChart,
     PrivilegeGradient,
     ReportGenerator,
     ThreatModeling,
@@ -54,6 +55,7 @@ _VIZ_CLASS_MAP = {
     "incident_timeline": IncidentTimeline,
     "vuln_tree": VulnDependencyTree,
     "maestro": MaestroThreatModel,
+    "matrix": MatrixChart,
 }
 
 
@@ -137,7 +139,7 @@ async def generate_report(
         viz_type: Visualization type — 'attack_tree', 'attack_graph',
                   'threat_model', 'privilege_gradient', 'component_diagram',
                   'dependency_graph', 'kill_chain', 'incident_timeline',
-                  'vuln_tree', or 'maestro'.
+                  'vuln_tree', 'maestro', or 'matrix'.
         formats: List of output formats — 'json', 'csv', 'yaml', 'md'.
                  Defaults to ['json', 'csv', 'md'].
 

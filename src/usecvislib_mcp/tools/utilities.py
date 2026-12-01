@@ -39,6 +39,7 @@ _LIBRARY_TYPES = {
     "timeline": "incident_timeline",
     "vuln_tree": "vuln_tree",
     "maestro": "maestro",
+    "matrix": "matrix",
     "access_graph": "access_graph",
     "mermaid_source": "mermaid",
 }
@@ -160,7 +161,7 @@ async def detect_config_type(config: dict) -> str:
     Uses USecVisLib's own config detection. Possible types: attack_tree,
     attack_graph, threat_model, privilege_gradient, component_diagram,
     dependency_graph, kill_chain, incident_timeline, vuln_tree, maestro,
-    cloud_diagram, custom_diagram, access_graph, mermaid, or unknown.
+    matrix, cloud_diagram, custom_diagram, access_graph, mermaid, or unknown.
 
     Args:
         config: Configuration dictionary to analyze.

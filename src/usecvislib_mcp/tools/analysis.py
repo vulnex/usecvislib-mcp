@@ -106,7 +106,7 @@ async def compare_visualizations(
         viz_type: Visualization type — 'attack_tree', 'attack_graph',
                   'threat_model', 'privilege_gradient', 'component_diagram',
                   'dependency_graph', 'kill_chain', 'incident_timeline',
-                  'vuln_tree', or 'maestro'.
+                  'vuln_tree', 'maestro', or 'matrix'.
 
     Returns:
         JSON with change summary (added/removed/modified counts)

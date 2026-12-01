@@ -31,6 +31,7 @@ FIXTURES = {
     "incident_timeline": "sample_timeline_config",
     "vuln_tree": "sample_vuln_tree_config",
     "maestro": "sample_maestro_config",
+    "matrix": "sample_matrix_config",
 }
 
 # File-based modules the library can report on and diff
@@ -67,6 +68,7 @@ async def test_detect_config_type_unknown():
         ("timelines", "incident_timeline"),
         ("vuln-trees", "vuln_tree"),
         ("maestro", "maestro"),
+        ("matrices", "matrix"),
     ],
 )
 async def test_detect_config_type_on_bundled_templates(directory, viz_type):
