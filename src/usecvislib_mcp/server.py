@@ -16,6 +16,8 @@
 import os
 
 from mcp.server.fastmcp import FastMCP
+from starlette.applications import Starlette
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
@@ -93,29 +95,44 @@ def _build_server() -> FastMCP:
                 transport,
             )
 
-    server = FastMCP(**kwargs)
+    server = _Server(**kwargs)
 
     # Health endpoint (does not require auth)
     @server.custom_route("/health", methods=["GET"])
     async def health_check(request: Request) -> Response:
         return JSONResponse({"status": "ok"})
 
-    # Middleware to set per-client context for rate limiting in HTTP mode
-    if transport in ("sse", "streamable-http"):
-        from starlette.middleware.base import BaseHTTPMiddleware
-
-        class ClientIdMiddleware(BaseHTTPMiddleware):
-            async def dispatch(self, request: Request, call_next):
-                client_ip = request.client.host if request.client else "unknown"
-                token = current_client_id.set(client_ip)
-                try:
-                    return await call_next(request)
-                finally:
-                    current_client_id.reset(token)
-
-        server._app.add_middleware(ClientIdMiddleware)
-
     return server
+
+
+class _ClientIdMiddleware(BaseHTTPMiddleware):
+    """Set the client id the rate limiter keys on, per HTTP request."""
+
+    async def dispatch(self, request: Request, call_next):
+        client_ip = request.client.host if request.client else "unknown"
+        token = current_client_id.set(client_ip)
+        try:
+            return await call_next(request)
+        finally:
+            current_client_id.reset(token)
+
+
+class _Server(FastMCP):
+    """FastMCP whose HTTP apps set the client id for rate limiting.
+
+    FastMCP builds a new Starlette app when it starts an HTTP transport, so
+    the middleware goes on that app rather than on the server instance.
+    """
+
+    def streamable_http_app(self) -> Starlette:
+        app = super().streamable_http_app()
+        app.add_middleware(_ClientIdMiddleware)
+        return app
+
+    def sse_app(self, mount_path: str | None = None) -> Starlette:
+        app = super().sse_app(mount_path)
+        app.add_middleware(_ClientIdMiddleware)
+        return app
 
 
 # Create the FastMCP instance — tool modules import this
