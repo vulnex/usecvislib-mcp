@@ -49,8 +49,9 @@ async def generate_threat_model(
                draws the DFD only and bypasses the pytm analysis engine.
         details: format='html' only (the interactive page, needs render_engine='svg'):
                full (default) or minimal (labels, kinds, severity and structure, for sharing).
-        shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
-               hover). Requires format='svg' and render_engine='graphviz'.
+        shine: Deprecated, to be removed: use render_engine='svg' instead. Post-processes
+               Graphviz SVG output with the shine pack (fonts, shadows, hover). Requires
+               format='svg' and render_engine='graphviz'.
     """
     try:
         if engine not in ALLOWED_ENGINES:

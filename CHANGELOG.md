@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Deprecated
+- `shine` on `generate_attack_tree`, `generate_attack_graph`, `generate_threat_model`, `generate_privilege_gradient`, `generate_component_diagram`, `generate_dependency_graph` and `generate_maestro_threat_model`: use `render_engine="svg"` instead. It still works and logs a deprecation warning; it will be removed in a later release (usecvislib deprecates the shine pack).
+
 ## [0.6.1] - 2026-12-02
 
 Requires usecvislib 0.7.0.

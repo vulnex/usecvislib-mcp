@@ -64,8 +64,9 @@ async def generate_maestro_threat_model(
                the graph view only.
         details: format='html' only (the interactive page, needs render_engine='svg'):
                full (default) or minimal (labels, kinds, severity and structure, for sharing).
-        shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
-               hover). Requires format='svg' and render_engine='graphviz'.
+        shine: Deprecated, to be removed: use render_engine='svg' instead. Post-processes
+               Graphviz SVG output with the shine pack (fonts, shadows, hover). Requires
+               format='svg' and render_engine='graphviz'.
     """
     try:
         if view not in MAESTRO_VIEWS:

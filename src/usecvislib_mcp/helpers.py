@@ -23,6 +23,7 @@ import logging
 import re
 import time
 import uuid
+import warnings
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -300,7 +301,7 @@ async def build_visualization(
     2. Creates temp config file from dict
     3. Creates unique output path
     4. Runs viz_class(inputfile, outputfile, format, styleid).build() in executor
-    5. Applies the shine post-processing when requested
+    5. Applies the (deprecated) shine post-processing when requested
     6. Returns formatted result via OutputHandler
     """
     validate_format(fmt)
@@ -331,7 +332,10 @@ async def build_visualization(
         if shine:
             from usecvislib.svgengine import apply_shine_file
 
-            apply_shine_file(output_path)
+            logger.warning("shine is deprecated: use render_engine='svg' instead")
+            with warnings.catch_warnings():  # logged once, above
+                warnings.simplefilter("ignore", DeprecationWarning)
+                apply_shine_file(output_path)
         return output_path
 
     result_path = await run_with_timeout(_sync_build)

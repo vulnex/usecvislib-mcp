@@ -91,11 +91,16 @@ async def test_dependency_graph_svg_engine(sample_dependency_graph_config):
 
 @skip_no_graphviz
 @pytest.mark.asyncio
-async def test_attack_tree_shine(sample_attack_tree_config):
+@pytest.mark.filterwarnings("error::DeprecationWarning:usecvislib")
+async def test_attack_tree_shine(sample_attack_tree_config, caplog):
     from usecvislib_mcp.tools.attack_trees import generate_attack_tree
 
     svg = _svg(await generate_attack_tree(sample_attack_tree_config, format="svg", shine=True))
     assert 'data-usv-shine="1"' in svg
+    # Deprecated: still works, logged once by the server (the library's own warning is muted)
+    assert [r.message for r in caplog.records if "shine is deprecated" in r.message] == [
+        "shine is deprecated: use render_engine='svg' instead"
+    ]
 
 
 @pytest.mark.asyncio
