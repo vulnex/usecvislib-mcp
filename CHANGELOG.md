@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- The server failed to start on the HTTP transports (`streamable-http`, `sse`, the docker-compose default) with `AttributeError: 'FastMCP' object has no attribute '_app'`. The middleware that records the client address for rate limiting now goes on the app FastMCP builds for the transport. Tests build the server in HTTP mode and check that a tool called over HTTP sees the caller's address.
+
 ## [0.6.0] - 2026-12-02
 
 Requires usecvislib 0.7.0. Also ships the 0.5.0 changes below (0.5.0 was not released on its own).

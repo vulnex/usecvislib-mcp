@@ -13,6 +13,61 @@
 
 """Tests for MCP server registration."""
 
+import json
+
+import pytest
+
+
+@pytest.mark.parametrize("transport", ["streamable-http", "sse"])
+def test_http_server_builds(monkeypatch, transport):
+    """The server builds in HTTP mode and its app carries the client-id middleware."""
+    from usecvislib_mcp.server import _build_server, _ClientIdMiddleware
+
+    monkeypatch.setenv("USECVISLIB_MCP_TRANSPORT", transport)
+    monkeypatch.setenv("USECVISLIB_MCP_API_KEY", "test-key")
+    server = _build_server()
+    app = server.streamable_http_app() if transport == "streamable-http" else server.sse_app()
+
+    assert any(m.cls is _ClientIdMiddleware for m in app.user_middleware)
+
+
+def test_http_tool_sees_client_id(monkeypatch):
+    """A tool called over streamable HTTP sees the caller's address for rate limiting."""
+    from starlette.testclient import TestClient
+
+    from usecvislib_mcp.config import current_client_id
+    from usecvislib_mcp.server import _build_server
+
+    monkeypatch.setenv("USECVISLIB_MCP_TRANSPORT", "streamable-http")
+    monkeypatch.setenv("USECVISLIB_MCP_API_KEY", "test-key")
+    monkeypatch.setenv("USECVISLIB_MCP_HOST", "0.0.0.0")
+    server = _build_server()
+
+    @server.tool()
+    def whoami() -> str:
+        return current_client_id.get()
+
+    request = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": "whoami", "arguments": {}},
+    }
+    headers = {
+        "Authorization": "Bearer test-key",
+        "Accept": "application/json, text/event-stream",
+    }
+    with TestClient(server.streamable_http_app()) as client:
+        response = client.post("/mcp", json=request, headers=headers)
+
+    assert response.status_code == 200
+    data = next(
+        json.loads(line[len("data:") :])
+        for line in response.text.splitlines()
+        if line.startswith("data:")
+    )
+    assert data["result"]["content"][0]["text"] == "testclient"
+
 
 def test_server_instance_exists():
     """Server module exposes an mcp FastMCP instance."""
