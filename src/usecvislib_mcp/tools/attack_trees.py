@@ -56,8 +56,9 @@ async def generate_attack_tree(
                self-contained SVG; png/pdf via cairosvg; sv_* style presets).
         details: format='html' only (the interactive page, needs render_engine='svg'):
                full (default) or minimal (labels, kinds, severity and structure, for sharing).
-        shine: Post-process Graphviz SVG output with the shine pack (fonts, shadows,
-               hover). Requires format='svg' and render_engine='graphviz'.
+        shine: Deprecated, to be removed: use render_engine='svg' instead. Post-processes
+               Graphviz SVG output with the shine pack (fonts, shadows, hover). Requires
+               format='svg' and render_engine='graphviz'.
     """
     try:
         return await build_visualization(

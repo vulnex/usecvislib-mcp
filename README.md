@@ -334,7 +334,7 @@ Auth is ignored in `stdio` mode (local pipe — no network exposure).
 
 The graph tools render with Graphviz by default. Pass `render_engine="svg"` to use USecVisLib's built-in SVG engine instead: self-contained, interactive SVG (PNG and PDF via cairosvg) with the `sv_*` style presets. It is available for attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees and the MAESTRO graph view. When `render_engine="svg"` and `style` is left at the tool's default, the SVG engine's `sv_default` is used.
 
-`shine=True` post-processes Graphviz SVG output (modern font stack, drop shadows, hover emphasis). It needs `format="svg"` and the Graphviz engine, and is available for attack trees, attack graphs, threat models, privilege gradients, component diagrams, dependency graphs and MAESTRO.
+`shine=True` is **deprecated** and will be removed in a later release: use `render_engine="svg"` instead. It post-processes Graphviz SVG output (modern font stack, drop shadows, hover emphasis). It needs `format="svg"` and the Graphviz engine, and is available for attack trees, attack graphs, threat models, privilege gradients, component diagrams, dependency graphs and MAESTRO.
 
 Every engine, view and preset is shown in the [gallery](https://vulnex.github.io/usecvislib-gallery/).
 
