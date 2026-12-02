@@ -47,7 +47,7 @@ def _build_server() -> FastMCP:
             "Security visualization server providing attack trees, attack graphs, "
             "threat models, mermaid diagrams, binary analysis, cloud diagrams, "
             "privilege gradient graphs, custom diagrams, component diagrams, "
-            "dependency graphs, kill chains (MITRE ATT&CK), incident timelines, "
+            "dependency graphs, kill chains (MITRE ATT&CK), incident timelines, trend charts, "
             "vulnerability dependency trees, MAESTRO agentic-AI threat models, "
             "matrix scorecards, binary section maps (entropy), "
             "and utility tools via the USecVisLib library. Most graph tools take "
@@ -171,6 +171,7 @@ _tool_modules = [
     "section_map",
     "threat_models",
     "timeline",
+    "trend",
     "utilities",
     "vuln_tree",
 ]

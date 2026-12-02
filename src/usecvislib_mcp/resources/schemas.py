@@ -1189,6 +1189,100 @@ SECTION_MAP_SCHEMA = {
 }
 
 
+TREND_SCHEMA = {
+    "description": "Configuration schema for trend charts: metrics over time across snapshots",
+    "format": "TOML, JSON, or YAML",
+    "sections": {
+        "trend": {
+            "description": "Chart metadata",
+            "fields": {"name": {"type": "string", "description": "Chart title"}},
+        },
+        "series": {
+            "type": "list of objects",
+            "description": "One metric over time; its own panel unless it names one",
+            "fields": {
+                "name": {"type": "string", "required": True},
+                "unit": {"type": "string", "description": "Axis label, e.g. hosts, findings"},
+                "kind": {
+                    "type": "string",
+                    "default": "line",
+                    "values": ["line", "area", "step", "bar"],
+                },
+                "panel": {
+                    "type": "string",
+                    "description": "Series naming the same panel are drawn together",
+                },
+                "severity": {
+                    "type": "string",
+                    "values": ["critical", "high", "medium", "low", "info"],
+                    "description": "Severity color",
+                },
+                "color": {"type": "string", "description": "#hex color (instead of severity)"},
+                "points": {
+                    "type": "list of objects",
+                    "required": True,
+                    "fields": {
+                        "t": {"type": "string", "required": True, "description": "ISO-8601 time"},
+                        "value": {"type": "number", "required": True},
+                    },
+                },
+            },
+        },
+        "rows": {
+            "type": "list of objects",
+            "description": "Tidy alternative to series: one row per value",
+            "fields": {
+                "t": {"type": "string", "required": True, "description": "ISO-8601 time"},
+                "metric": {"type": "string", "required": True, "description": "Series name"},
+                "value": {"type": "number", "required": True},
+            },
+        },
+        "panels": {
+            "type": "object keyed by panel name",
+            "fields": {
+                "stacked": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Stack the panel's series",
+                },
+                "unit": {"type": "string"},
+            },
+        },
+    },
+    "styles": ["tr_default", "tr_light", "tr_dark", "tr_print", "tr_minimal", "tr_corporate"],
+    "render_engine": "Matplotlib only (png, pdf, svg); no SVG engine, no interactive page.",
+    "example": {
+        "trend": {"name": "Engagement metrics"},
+        "panels": {"Vulnerabilities": {"stacked": True, "unit": "findings"}},
+        "series": [
+            {
+                "name": "Hosts",
+                "unit": "hosts",
+                "points": [
+                    {"t": "2026-10-01T09:00:00Z", "value": 10},
+                    {"t": "2026-10-02T09:00:00Z", "value": 15},
+                ],
+            },
+            {
+                "name": "Critical",
+                "panel": "Vulnerabilities",
+                "severity": "critical",
+                "points": [
+                    {"t": "2026-10-01T09:00:00Z", "value": 1},
+                    {"t": "2026-10-02T09:00:00Z", "value": 2},
+                ],
+            },
+        ],
+    },
+}
+
+
+@mcp.resource("usecvislib://schemas/trend")
+def get_trend_schema() -> str:
+    """Configuration schema documentation for trend charts (metrics over time)."""
+    return json.dumps(TREND_SCHEMA, indent=2)
+
+
 @mcp.resource("usecvislib://schemas/matrix")
 def get_matrix_schema() -> str:
     """Configuration schema documentation for matrix / scorecard charts."""

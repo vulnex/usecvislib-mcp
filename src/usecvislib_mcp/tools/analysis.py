@@ -15,9 +15,11 @@
 
 import base64
 import json
+from contextlib import ExitStack
 from pathlib import Path
 
 from usecvislib import AttackGraphs, compare_files, render_diff
+from usecvislib.diff import compare_series as _compare_series
 
 from ..helpers import (
     RENDER_ENGINES,
@@ -35,6 +37,7 @@ from ..output import OutputHandler
 from ..server import mcp
 
 DRIFT_TYPES = frozenset({"attack_graph", "privilege_gradient"})
+MAX_SERIES = 20
 DRIFT_FORMATS = frozenset({"png", "pdf", "svg"})
 
 
@@ -119,9 +122,68 @@ async def compare_visualizations(
             with temp_config_file(old_config) as old_path:
                 with temp_config_file(new_config) as new_path:
                     result = compare_files(old_path, new_path, viz_type)
+                    # Name the versions, not the server's temp files
+                    result.old_source, result.new_source = "old_config", "new_config"
                     return result.to_dict()
 
         result = await run_with_timeout(_sync_compare)
+        return json.dumps(result, indent=2, default=str)
+    except Exception as e:
+        return format_error(e)
+
+
+@mcp.tool()
+@log_tool_call
+async def compare_series(
+    configs: list[dict],
+    viz_type: str,
+    labels: list[str] | None = None,
+    ignore_paths: list[str] | None = None,
+) -> str:
+    """Compare an ordered series of versions of one visualization config.
+
+    Each consecutive pair is compared (version 1 -> 2, 2 -> 3, ...) and so is
+    the first with the last (the net change). Something added in one step and
+    removed in a later one shows in the steps but not in the net change. Use it
+    for snapshots of an assessment over days or weeks; render_drift draws one
+    step of attack graphs and privilege gradients.
+
+    Args:
+        configs: The versions in order, oldest first (2 to 20 config dicts).
+        viz_type: Visualization type, as for compare_visualizations: 'attack_tree',
+                  'attack_graph', 'threat_model', 'privilege_gradient',
+                  'component_diagram', 'dependency_graph', 'kill_chain',
+                  'incident_timeline', 'vuln_tree', 'maestro', or 'matrix'.
+        labels: Optional names for the versions (e.g. dates), one per config;
+                default v1, v2, ...
+        ignore_paths: Path prefixes to ignore in every comparison (e.g. ['metadata']).
+
+    Returns:
+        JSON: sources (the labels), summary (versions, per-step counts, net
+        counts), has_changes, steps (one diff per pair, with its changes) and
+        overall (the net diff).
+    """
+    try:
+        if not isinstance(configs, list) or not 2 <= len(configs) <= MAX_SERIES:
+            raise ValueError(f"configs must be a list of 2 to {MAX_SERIES} versions")
+        default = [f"v{i + 1}" for i in range(len(configs))]
+        names = [str(label) for label in labels] if labels else default
+        if len(names) != len(configs):
+            raise ValueError(f"labels has {len(names)} names for {len(configs)} configs")
+        check_rate_limit("compare_series")
+
+        def _sync_series():
+            with ExitStack() as stack:
+                paths = [stack.enter_context(temp_config_file(config)) for config in configs]
+                series = _compare_series(paths, viz_type, ignore_paths=ignore_paths or None)
+            # Name the versions, not the server's temp files
+            series.sources = names
+            for i, step in enumerate(series.steps):
+                step.old_source, step.new_source = names[i], names[i + 1]
+            series.overall.old_source, series.overall.new_source = names[0], names[-1]
+            return series.to_dict()
+
+        result = await run_with_timeout(_sync_series)
         return json.dumps(result, indent=2, default=str)
     except Exception as e:
         return format_error(e)
