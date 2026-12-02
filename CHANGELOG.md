@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Trend charts (79 tools in total): `generate_trend_chart` (metrics over time across snapshots, one panel per metric on a shared time axis, stacked panels; Matplotlib, png / pdf / svg, `tr_*` styles), `validate_trend_chart`, `get_trend_stats` (per series first, last, min, max and change). Schema resource `usecvislib://schemas/trend` (22 resources) and the `trend` styles.
+- `compare_series`: diff an ordered series of versions (2 to 20 configs, e.g. daily snapshots), each step and the net change first → last; `labels` names the versions, `ignore_paths` applies to every step.
+
+### Fixed
+- `compare_visualizations` returned the server's temporary file paths as `old_source` / `new_source`; they are now `old_config` / `new_config`.
+
+### Changed
+- CI installs usecvislib v0.7.2 (still requires usecvislib >= 0.7.0).
+
 ## [0.6.2] - 2026-12-02
 
 Requires usecvislib 0.7.0 or later; CI installs usecvislib v0.7.1.

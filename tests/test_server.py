@@ -132,6 +132,7 @@ def test_tools_registered():
         "find_chokepoints",
         "analyze_centrality",
         "compare_visualizations",
+        "compare_series",
         "render_drift",
     }
 
@@ -180,6 +181,10 @@ def test_tools_registered():
         "generate_section_map",
         "validate_section_map",
         "get_section_map_stats",
+        # Trend charts (3): TrendChart (usecvislib >= 0.7.0)
+        "generate_trend_chart",
+        "validate_trend_chart",
+        "get_trend_stats",
         # Engagements (2) and HTML reports (1): require usecvislib >= 0.7.0
         "generate_engagement",
         "validate_engagement",

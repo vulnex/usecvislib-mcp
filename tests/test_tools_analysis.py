@@ -107,3 +107,67 @@ async def test_compare_visualizations_identical(sample_attack_tree_config):
     )
     parsed = json.loads(result)
     assert isinstance(parsed, dict)
+
+
+@pytest.mark.asyncio
+async def test_compare_visualizations_names_the_versions(sample_attack_tree_config):
+    """The sources are the two configs, not the server's temp files."""
+    from usecvislib_mcp.tools.analysis import compare_visualizations
+
+    parsed = json.loads(
+        await compare_visualizations(
+            sample_attack_tree_config, sample_attack_tree_config, "attack_tree"
+        )
+    )
+    assert (parsed["old_source"], parsed["new_source"]) == ("old_config", "new_config")
+
+
+@pytest.mark.asyncio
+async def test_compare_series_steps_and_net_change(sample_attack_tree_config):
+    """v1 -> v2 -> v1: both steps change, the net change is nothing."""
+    from usecvislib_mcp.tools.analysis import compare_series
+
+    changed = json.loads(json.dumps(sample_attack_tree_config))
+    changed["tree"]["name"] = "Renamed"
+    parsed = json.loads(
+        await compare_series(
+            [sample_attack_tree_config, changed, sample_attack_tree_config],
+            "attack_tree",
+            labels=["mon", "tue", "wed"],
+        )
+    )
+    assert "error" not in parsed, parsed
+    assert parsed["sources"] == ["mon", "tue", "wed"]
+    assert parsed["summary"]["versions"] == 3 and len(parsed["steps"]) == 2
+    assert (
+        parsed["steps"][0]["summary"]["modified"] == 1
+        and parsed["steps"][1]["summary"]["modified"] == 1
+    )
+    assert (parsed["steps"][1]["old_source"], parsed["steps"][1]["new_source"]) == ("tue", "wed")
+    assert parsed["overall"]["summary"]["total"] == 0 and parsed["has_changes"] is True
+
+
+@pytest.mark.asyncio
+async def test_compare_series_ignore_paths(sample_attack_tree_config):
+    from usecvislib_mcp.tools.analysis import compare_series
+
+    changed = json.loads(json.dumps(sample_attack_tree_config))
+    changed["tree"]["name"] = "Renamed"
+    parsed = json.loads(
+        await compare_series(
+            [sample_attack_tree_config, changed], "attack_tree", ignore_paths=["tree"]
+        )
+    )
+    assert parsed["overall"]["summary"]["total"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "configs,labels",
+    [([{}], None), ([{}] * 21, None), ([{}, {}], ["only one"])],
+)
+async def test_compare_series_rejects_bad_input(configs, labels):
+    from usecvislib_mcp.tools.analysis import compare_series
+
+    parsed = json.loads(await compare_series(configs, "attack_tree", labels=labels))
+    assert parsed["error"] == "ValueError"

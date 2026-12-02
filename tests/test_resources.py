@@ -265,3 +265,13 @@ def test_new_module_styles(viz_type, preset):
     styles = json.loads(list_styles_for_type(viz_type))["styles"]
     assert preset in styles
     assert "sv_default" in styles
+
+
+def test_trend_schema_and_styles():
+    from usecvislib_mcp.resources.schemas import get_trend_schema
+    from usecvislib_mcp.resources.styles import list_styles_for_type
+
+    schema = json.loads(get_trend_schema())
+    assert {"trend", "series", "rows", "panels"} <= set(schema["sections"])
+    assert "tr_default" in schema["styles"]
+    assert "tr_dark" in list_styles_for_type("trend")

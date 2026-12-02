@@ -2,7 +2,7 @@
 
 MCP (Model Context Protocol) server for the [USecVisLib](https://github.com/vulnex/usecvislib) security visualization library.
 
-Provides 75 tools, 21 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, vulnerability dependency trees, matrix scorecards, binary section maps, cloud diagrams, binary analysis, privilege gradients, and more.
+Provides 79 tools, 22 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, trend charts, vulnerability dependency trees, matrix scorecards, binary section maps, cloud diagrams, binary analysis, privilege gradients, and more.
 
 See every template and style preset rendered in the **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -20,9 +20,9 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 - [Transport Options](#transport-options)
 - [Authentication](#authentication)
 - [Configuration Reference](#configuration-reference)
-- [Tools (75)](#tools-75)
+- [Tools (79)](#tools-79)
   - [Render engines](#render-engines)
-- [Resources (21)](#resources-21)
+- [Resources (22)](#resources-22)
 - [Prompts (10)](#prompts-10)
 - [Companion Skill](#companion-skill)
 - [Development](#development)
@@ -283,7 +283,7 @@ The [`agents/`](agents/) directory contains setup instructions for specific AI c
 | **OpenClaw** | [`agents/openclaw.md`](agents/openclaw.md) | YAML config |
 | **OpenAI Codex** | [`agents/openai.yaml`](agents/openai.yaml) | YAML dependency spec |
 
-Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 75 tools with identical function names.
+Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 79 tools with identical function names.
 
 ## Transport Options
 
@@ -328,7 +328,7 @@ Auth is ignored in `stdio` mode (local pipe — no network exposure).
 | `USECVISLIB_MCP_ALLOWED_INPUT_DIRS` | *(empty)* | Comma-separated allowed dirs for binary file access (unrestricted when empty) |
 | `USECVISLIB_MCP_RATE_LIMIT` | `60` | Max tool calls per minute per tool (0 = unlimited) |
 
-## Tools (75)
+## Tools (79)
 
 ### Render engines
 
@@ -447,12 +447,13 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `export_data` | Export to JSON, CSV, YAML, or Markdown |
 | `generate_report` | Generate multi-format report |
 
-### Analysis (4)
+### Analysis (5)
 | Tool | Description |
 |------|-------------|
 | `find_chokepoints` | Find network chokepoints in attack graphs |
 | `analyze_centrality` | Compute betweenness centrality |
 | `compare_visualizations` | Structural diff between two configs |
+| `compare_series` | Diff an ordered series of versions (2 to 20, e.g. daily snapshots): each step and the net change first → last; `labels` names the versions |
 | `render_drift` | Drift picture between two versions of an attack graph or privilege gradient, with the change summary (and new / fixed / changed inversions) |
 
 ### Kill Chain / MITRE ATT&CK (4)
@@ -469,6 +470,13 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `generate_incident_timeline` | Generate an incident timeline (swimlane, gantt, vertical, compact); `axis` (time, relative, ordinal) and `time_format` (clock, relative, none, strftime) for runs of milliseconds to minutes |
 | `validate_incident_timeline` | Validate an incident timeline configuration |
 | `get_incident_timeline_stats` | Get statistics (severity breakdown, time to detect/contain/resolve) |
+
+### Trend Chart (3)
+| Tool | Description |
+|------|-------------|
+| `generate_trend_chart` | Metrics over time across snapshots: one panel per metric on a shared time axis, stacked panels (Matplotlib; png, pdf, svg; `tr_*` styles) |
+| `validate_trend_chart` | Validate a trend chart configuration |
+| `get_trend_stats` | Get statistics (per series first, last, min, max and change; time span) |
 
 ### Vulnerability Dependency Tree (3)
 | Tool | Description |
@@ -511,7 +519,7 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 |------|-------------|
 | `get_interactive_model` | The interactive model of an SVG-engine picture (twelve modules, including `matrix` and `section_map`): nodes, edges and groups as drawn with their details, filter facets and views (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, response metrics, matrix states, entropy bands) |
 
-## Resources (21)
+## Resources (22)
 
 | URI Pattern | Description |
 |-------------|-------------|
@@ -536,6 +544,7 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `usecvislib://schemas/maestro` | MAESTRO agentic-AI threat model config schema |
 | `usecvislib://schemas/matrix` | Matrix / scorecard config schema |
 | `usecvislib://schemas/section-map` | Section map config schema |
+| `usecvislib://schemas/trend` | Trend chart config schema |
 
 ## Prompts (10)
 
