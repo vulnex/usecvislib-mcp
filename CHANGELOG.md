@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-02
+
+Requires usecvislib 0.7.0 or later. Trend charts and series comparison.
 
 ### Added
 - Trend charts (79 tools in total): `generate_trend_chart` (metrics over time across snapshots, one panel per metric on a shared time axis, stacked panels; Matplotlib, png / pdf / svg, `tr_*` styles), `validate_trend_chart`, `get_trend_stats` (per series first, last, min, max and change). Schema resource `usecvislib://schemas/trend` (22 resources) and the `trend` styles.
