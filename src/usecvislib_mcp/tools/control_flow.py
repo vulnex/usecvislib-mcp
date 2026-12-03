@@ -25,6 +25,7 @@ from ..helpers import (
     build_visualization,
     check_rate_limit,
     format_error,
+    grouping_options,
     log_tool_call,
     run_with_timeout,
     validate_int_range,
@@ -40,7 +41,14 @@ IMPORT_TOOLS = frozenset({"radare2", "rizin"})
 
 
 def _view_options(
-    view: str, function: str, code: str, focus: str, radius: int, group_by: str
+    view: str,
+    function: str,
+    code: str,
+    focus: str,
+    radius: int,
+    group_by: str,
+    collapse: str | list[str] | bool | None = None,
+    max_nodes: int | None = None,
 ) -> dict:
     """The drawing options, checked (the library raises on the rest)."""
     if view not in SUPPORTED_VIEWS:
@@ -53,6 +61,7 @@ def _view_options(
         options["function"] = function
     if group_by:
         options["group_by"] = group_by
+    options.update(grouping_options("", collapse, max_nodes))
     return options
 
 
@@ -68,6 +77,8 @@ async def generate_control_flow(
     focus: str = "all",
     radius: int = 2,
     group_by: str = "",
+    collapse: str | list[str] | bool | None = None,
+    max_nodes: int | None = None,
     render_engine: str = "graphviz",
     details: str = "full",
 ):
@@ -96,13 +107,17 @@ async def generate_control_flow(
         focus: function view: all, sinks (blocks on paths from the entry to
                dangerous calls), or a block id / address (its neighbourhood).
         radius: blocks drawn around a focus block (0 to 20).
-        group_by: callgraph: cluster functions (e.g. library, section, prefix).
+        group_by: callgraph: cluster functions (library, section, prefix; default:
+               imports by library).
+        collapse: callgraph: draw groups as one summary card: "none", "all" (or
+               true), "auto" (largest first until max_nodes), or group names.
+        max_nodes: callgraph: node target for collapse="auto" (default 300).
         render_engine: graphviz (default) or svg.
         details: format='html' only: full (default) or minimal (no instructions,
                for sharing).
     """
     try:
-        options = _view_options(view, function, code, focus, radius, group_by)
+        options = _view_options(view, function, code, focus, radius, group_by, collapse, max_nodes)
         return await build_visualization(
             ControlFlowGraph,
             config,
@@ -228,6 +243,7 @@ async def import_control_flow(
     export: str,
     tool: str = "radare2",
     functions: list[str] | None = None,
+    runtime: bool = False,
 ) -> str:
     """Turn a radare2 / rizin JSON export into a control flow graph config.
 
@@ -244,6 +260,8 @@ async def import_control_flow(
         functions: Keep only these functions' blocks (id, name or address);
                    their callees stay as external nodes. Use it to keep a large
                    binary's config small.
+        runtime: Keep the C runtime's start-up code (_init, _start,
+                 register_tm_clones, ...) and PLT stubs, left out by default.
 
     Returns:
         JSON with 'config' (ready for the other control flow tools), 'entry',
@@ -259,7 +277,7 @@ async def import_control_flow(
             raise ValueError(f"Export size ({len(export)} bytes) exceeds maximum ({limit} bytes)")
         check_rate_limit("import_control_flow")
         only = [str(f) for f in functions] if functions else None
-        config = await run_with_timeout(lambda: import_exports(export, only=only))
+        config = await run_with_timeout(lambda: import_exports(export, only=only, runtime=runtime))
         with_blocks = sum(1 for fn in config["functions"] if not fn.get("external"))
         result = {
             "config": config,

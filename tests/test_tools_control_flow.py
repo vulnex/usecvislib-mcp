@@ -81,6 +81,24 @@ async def test_generate_control_flow_svg_engine_options(sample_control_flow_conf
 
 
 @pytest.mark.asyncio
+async def test_generate_control_flow_collapse(sample_control_flow_config):
+    from usecvislib_mcp.tools.control_flow import generate_control_flow
+
+    parsed = json.loads(
+        await generate_control_flow(
+            sample_control_flow_config,
+            format="svg",
+            view="callgraph",
+            collapse="all",
+            render_engine="svg",
+        )
+    )
+    assert "error" not in parsed, parsed
+    svg = Path(parsed["output_path"]).read_text(encoding="utf-8")
+    assert "libc.so.6" in svg and "collapsed" in svg
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "kwargs", [{"view": "forest"}, {"code": "all"}, {"radius": 99}, {"function": "nope"}]
 )

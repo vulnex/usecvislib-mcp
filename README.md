@@ -510,11 +510,11 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 ### Control Flow Graph (5)
 | Tool | Description |
 |------|-------------|
-| `generate_control_flow` | Generate a control flow graph: one function's basic blocks (true / false / switch edges, loops, dangerous calls marked) or the call graph; Graphviz or SVG engine, `cf_*` styles incl. `cf_ida`; `focus` (sinks or a block), `code` detail, `group_by` for the call graph |
+| `generate_control_flow` | Generate a control flow graph: one function's basic blocks (true / false / switch edges, loops, dangerous calls marked) or the call graph; Graphviz or SVG engine, `cf_*` styles incl. `cf_ida`; `focus` (sinks or a block), `code` detail, `group_by` and `collapse` (groups as one card) for the call graph |
 | `validate_control_flow` | Validate a control flow configuration |
 | `get_control_flow_stats` | Get statistics (complexity, loops, unreachable blocks, indirect jumps, tail calls; call graph fan-in / fan-out, recursion; sinks, sources, fortified calls; paths to sinks) |
 | `find_control_flow_paths` | Simple paths between two blocks of a function or two functions in the call graph, with `avoid` and bounds; control-flow reachability, not data flow |
-| `import_control_flow` | Turn radare2 / rizin JSON output (`aaa; aflj; afbj @@F; pdfj @@F`) into a config; `functions` keeps only some functions |
+| `import_control_flow` | Turn radare2 / rizin JSON output (`aaa; aflj; afbj @@F; pdfj @@F`) into a config; `functions` keeps only some functions; the C runtime's start-up code and PLT stubs are left out unless `runtime=true` |
 
 ### Engagements and Reports (3)
 | Tool | Description |
