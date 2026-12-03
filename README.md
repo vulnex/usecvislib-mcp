@@ -2,7 +2,7 @@
 
 MCP (Model Context Protocol) server for the [USecVisLib](https://github.com/vulnex/usecvislib) security visualization library.
 
-Provides 79 tools, 22 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, trend charts, vulnerability dependency trees, matrix scorecards, binary section maps, cloud diagrams, binary analysis, privilege gradients, and more.
+Provides 84 tools, 23 resources, and 10 prompt templates that give AI assistants full access to security visualization capabilities — attack trees, attack graphs, threat models, MAESTRO agentic-AI threat models, kill chains (MITRE ATT&CK and ATLAS), incident timelines, trend charts, vulnerability dependency trees, matrix scorecards, binary section maps, control flow graphs, cloud diagrams, binary analysis, privilege gradients, and more.
 
 See every template and style preset rendered in the **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -20,9 +20,9 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 - [Transport Options](#transport-options)
 - [Authentication](#authentication)
 - [Configuration Reference](#configuration-reference)
-- [Tools (79)](#tools-79)
+- [Tools (84)](#tools-84)
   - [Render engines](#render-engines)
-- [Resources (22)](#resources-22)
+- [Resources (23)](#resources-23)
 - [Prompts (10)](#prompts-10)
 - [Companion Skill](#companion-skill)
 - [Development](#development)
@@ -283,7 +283,7 @@ The [`agents/`](agents/) directory contains setup instructions for specific AI c
 | **OpenClaw** | [`agents/openclaw.md`](agents/openclaw.md) | YAML config |
 | **OpenAI Codex** | [`agents/openai.yaml`](agents/openai.yaml) | YAML dependency spec |
 
-Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 79 tools with identical function names.
+Each guide covers MCP server configuration, skill/knowledge loading, and agent-specific notes. All agents connect to the same 84 tools with identical function names.
 
 ## Transport Options
 
@@ -328,7 +328,7 @@ Auth is ignored in `stdio` mode (local pipe — no network exposure).
 | `USECVISLIB_MCP_ALLOWED_INPUT_DIRS` | *(empty)* | Comma-separated allowed dirs for binary file access (unrestricted when empty) |
 | `USECVISLIB_MCP_RATE_LIMIT` | `60` | Max tool calls per minute per tool (0 = unlimited) |
 
-## Tools (79)
+## Tools (84)
 
 ### Render engines
 
@@ -507,6 +507,15 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `validate_section_map` | Validate a section map configuration |
 | `get_section_map_stats` | Get statistics (regions per entropy band, highest entropy, regions in the top band) |
 
+### Control Flow Graph (5)
+| Tool | Description |
+|------|-------------|
+| `generate_control_flow` | Generate a control flow graph: one function's basic blocks (true / false / switch edges, loops, dangerous calls marked) or the call graph; Graphviz or SVG engine, `cf_*` styles incl. `cf_ida`; `focus` (sinks or a block), `code` detail, `group_by` for the call graph |
+| `validate_control_flow` | Validate a control flow configuration |
+| `get_control_flow_stats` | Get statistics (complexity, loops, unreachable blocks, indirect jumps, tail calls; call graph fan-in / fan-out, recursion; sinks, sources, fortified calls; paths to sinks) |
+| `find_control_flow_paths` | Simple paths between two blocks of a function or two functions in the call graph, with `avoid` and bounds; control-flow reachability, not data flow |
+| `import_control_flow` | Turn radare2 / rizin JSON output (`aaa; aflj; afbj @@F; pdfj @@F`) into a config; `functions` keeps only some functions |
+
 ### Engagements and Reports (3)
 | Tool | Description |
 |------|-------------|
@@ -517,9 +526,9 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 ### Interactive Model (1)
 | Tool | Description |
 |------|-------------|
-| `get_interactive_model` | The interactive model of an SVG-engine picture (twelve modules, including `matrix` and `section_map`): nodes, edges and groups as drawn with their details, filter facets and views (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, response metrics, matrix states, entropy bands) |
+| `get_interactive_model` | The interactive model of an SVG-engine picture (thirteen modules, including `matrix`, `section_map` and `control_flow`): nodes, edges and groups as drawn with their details, filter facets and views (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, response metrics, matrix states, entropy bands) |
 
-## Resources (22)
+## Resources (23)
 
 | URI Pattern | Description |
 |-------------|-------------|
@@ -545,6 +554,7 @@ With `render_engine="svg"`, `format="html"` writes the interactive page: one off
 | `usecvislib://schemas/matrix` | Matrix / scorecard config schema |
 | `usecvislib://schemas/section-map` | Section map config schema |
 | `usecvislib://schemas/trend` | Trend chart config schema |
+| `usecvislib://schemas/control-flow` | Control flow graph config schema |
 
 ## Prompts (10)
 

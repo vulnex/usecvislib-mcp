@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Requires usecvislib 0.7.3 or later for the control flow tools (the other tools still work with 0.7.0).
+
+### Added
+- Control flow graphs (84 tools in total): `generate_control_flow` (one function's basic blocks or the call graph; Graphviz or SVG engine; `view`, `function`, `code`, `focus`, `radius`, `group_by`; `cf_*` / `sv_*` styles), `validate_control_flow`, `get_control_flow_stats`, `find_control_flow_paths` (block or call-graph paths with `avoid`, at most 50 paths, 1000 nodes and 5 seconds; control-flow reachability, not data flow) and `import_control_flow` (radare2 / rizin JSON output to a config; `functions` filter). Schema resource `usecvislib://schemas/control-flow` (23 resources) and the `control-flow` styles.
+- `control_flow` in `detect_config_type`, `batch_process`, `compare_visualizations`, `compare_series`, `generate_report`, `get_interactive_model` / `generate_html_report` (options `view`, `function`, `code`, `focus`, `radius`) and `render_drift` (`view`, `function`).
+
 ## [0.7.0] - 2026-12-02
 
 Requires usecvislib 0.7.0 or later. Trend charts and series comparison.

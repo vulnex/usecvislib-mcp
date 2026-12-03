@@ -189,6 +189,12 @@ def test_tools_registered():
         "generate_engagement",
         "validate_engagement",
         "generate_html_report",
+        # Control flow graphs (5): require usecvislib >= 0.7.3
+        "generate_control_flow",
+        "validate_control_flow",
+        "get_control_flow_stats",
+        "find_control_flow_paths",
+        "import_control_flow",
     }
 
     # Core tools must always be present

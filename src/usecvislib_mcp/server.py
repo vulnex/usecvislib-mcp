@@ -50,6 +50,7 @@ def _build_server() -> FastMCP:
             "dependency graphs, kill chains (MITRE ATT&CK), incident timelines, trend charts, "
             "vulnerability dependency trees, MAESTRO agentic-AI threat models, "
             "matrix scorecards, binary section maps (entropy), "
+            "control flow graphs (basic blocks and call graphs, radare2 / rizin import), "
             "and utility tools via the USecVisLib library. Most graph tools take "
             "render_engine='svg' for self-contained interactive SVG. Rendered "
             "examples of every template and style preset: "
@@ -159,6 +160,7 @@ _tool_modules = [
     "batch",
     "binary_analysis",
     "cloud_diagrams",
+    "control_flow",
     "custom_diagrams",
     "engagement",
     "export",

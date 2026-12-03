@@ -46,6 +46,7 @@ ALLOWED_MODULE_TYPES = frozenset(
         "vuln_tree",
         "maestro",
         "matrix",
+        "control_flow",
     }
 )
 
@@ -69,7 +70,8 @@ async def batch_process(
         module_type: Visualization type — 'attack_tree', 'attack_graph',
                      'threat_model', 'privilege_gradient', 'component_diagram',
                      'dependency_graph', 'kill_chain', 'incident_timeline',
-                     'vuln_tree', 'maestro' or 'matrix' (always the SVG engine).
+                     'vuln_tree', 'maestro', 'matrix' (always the SVG engine) or
+                     'control_flow'.
         configs: List of configuration dictionaries to process (max 100).
         format: Output format — png, pdf, svg, or dot.
         style: Style ID to apply (empty string for default).

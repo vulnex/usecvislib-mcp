@@ -32,6 +32,7 @@ FIXTURES = {
     "vuln_tree": "sample_vuln_tree_config",
     "maestro": "sample_maestro_config",
     "matrix": "sample_matrix_config",
+    "control_flow": "sample_control_flow_config",
 }
 
 # File-based modules the library can report on and diff
@@ -69,6 +70,7 @@ async def test_detect_config_type_unknown():
         ("vuln-trees", "vuln_tree"),
         ("maestro", "maestro"),
         ("matrices", "matrix"),
+        ("control-flow", "control_flow"),
     ],
 )
 async def test_detect_config_type_on_bundled_templates(directory, viz_type):

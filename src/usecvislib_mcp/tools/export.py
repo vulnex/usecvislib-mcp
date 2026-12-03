@@ -57,6 +57,12 @@ _VIZ_CLASS_MAP = {
     "maestro": MaestroThreatModel,
     "matrix": MatrixChart,
 }
+try:  # usecvislib >= 0.7.3
+    from usecvislib import ControlFlowGraph
+
+    _VIZ_CLASS_MAP["control_flow"] = ControlFlowGraph
+except ImportError:
+    pass
 
 
 @mcp.tool()
@@ -139,7 +145,7 @@ async def generate_report(
         viz_type: Visualization type — 'attack_tree', 'attack_graph',
                   'threat_model', 'privilege_gradient', 'component_diagram',
                   'dependency_graph', 'kill_chain', 'incident_timeline',
-                  'vuln_tree', 'maestro', or 'matrix'.
+                  'vuln_tree', 'maestro', 'matrix', or 'control_flow'.
         formats: List of output formats — 'json', 'csv', 'yaml', 'md'.
                  Defaults to ['json', 'csv', 'md'].
 

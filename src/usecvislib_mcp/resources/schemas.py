@@ -1070,6 +1070,132 @@ def get_maestro_schema() -> str:
 
 # ── 0.6.0 Schemas (usecvislib 0.7.0 views) ──────────────────────────
 
+CONTROL_FLOW_SCHEMA = {
+    "description": "Configuration schema for control flow graphs (mode 14): a binary's "
+    "functions as basic blocks and edges, and the call graph. Dangerous calls (sinks) and "
+    "input calls (sources) are matched against the library's API catalog. Paths are "
+    "control-flow reachability, not data flow.",
+    "format": "TOML, JSON, or YAML (import_control_flow makes one from radare2 / rizin JSON)",
+    "sections": {
+        "cfg": {
+            "fields": {
+                "name": {"type": "string", "description": "Title"},
+                "binary": {"type": "string"},
+                "arch": {"type": "string"},
+                "entry": {
+                    "type": "string",
+                    "description": "Function shown first (default: the first with blocks)",
+                },
+            },
+        },
+        "functions": {
+            "type": "list of objects",
+            "fields": {
+                "id": {"type": "string", "required": True, "description": "Global id"},
+                "name": {"type": "string", "description": "Display name (default: id)"},
+                "address": {"type": "hex string or integer", "description": "e.g. '0x401000'"},
+                "size": {"type": "integer"},
+                "signature": {"type": "string"},
+                "external": {"type": "boolean", "description": "An import: no blocks"},
+                "library": {"type": "string", "description": "Imports: e.g. libc.so.6"},
+                "section": {"type": "string"},
+                "tags": {"type": "dict", "description": "cwe / attack lists of your own"},
+                "attrs": ATTRS_FIELD,
+                "blocks": {
+                    "type": "list of objects",
+                    "fields": {
+                        "id": {"type": "string", "description": "Default: the address"},
+                        "address": {"type": "hex string or integer"},
+                        "size": {"type": "integer"},
+                        "instructions": {
+                            "type": "list of strings",
+                            "description": "Display text, never parsed",
+                        },
+                        "calls": {"type": "list of function ids", "description": "In order"},
+                        "kind": {
+                            "type": "string",
+                            "values": ["entry", "exit", "normal"],
+                            "description": "Inferred when omitted",
+                        },
+                        "indirect": {
+                            "type": "boolean",
+                            "description": "Ends in a computed jump with unknown targets",
+                        },
+                        "tail_call": {
+                            "type": "string",
+                            "description": "Ends by jumping to this function",
+                        },
+                        "section": {"type": "string"},
+                        "attrs": ATTRS_FIELD,
+                    },
+                },
+                "edges": {
+                    "type": "list of objects",
+                    "fields": {
+                        "from": {"type": "string", "required": True, "description": "Block id"},
+                        "to": {"type": "string", "required": True, "description": "Block id"},
+                        "type": {
+                            "type": "string",
+                            "values": ["true", "false", "jump", "fall", "switch", "exception"],
+                            "description": "No call / return edges: use a block's calls",
+                        },
+                        "label": {"type": "string", "description": "e.g. 'case 3'"},
+                    },
+                },
+            },
+        },
+        "calls": {
+            "type": "list of {from, to} function ids",
+            "description": "Optional: calls no block names",
+        },
+        "analysis": {
+            "fields": {
+                "sinks": {"type": "list of API names", "description": "Added to the catalog's"},
+                "sources": {"type": "list of API names"},
+                "ignore": {"type": "list of API names", "description": "Not reported"},
+                "report_fortified": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Report __*_chk calls as sinks too",
+                },
+            },
+        },
+    },
+    "styles": [
+        "cf_default",
+        "cf_dark",
+        "cf_print",
+        "cf_minimal",
+        "cf_ida",
+        "sv_default",
+        "sv_dark",
+        "sv_print",
+        "sv_corporate",
+        "sv_minimal",
+    ],
+    "example": {
+        "cfg": {"name": "parse_packet", "entry": "parse_packet"},
+        "functions": [
+            {
+                "id": "parse_packet",
+                "address": "0x401000",
+                "blocks": [
+                    {"id": "b0", "address": "0x401000", "instructions": ["cmp esi, 0x40", "ja b2"]},
+                    {"id": "b1", "calls": ["memcpy"], "instructions": ["call memcpy"]},
+                    {"id": "b2", "instructions": ["ret"]},
+                ],
+                "edges": [
+                    {"from": "b0", "to": "b2", "type": "true"},
+                    {"from": "b0", "to": "b1", "type": "false"},
+                    {"from": "b1", "to": "b2", "type": "fall"},
+                ],
+            },
+            {"id": "memcpy", "external": True, "library": "libc.so.6"},
+        ],
+    },
+}
+
+
 MATRIX_SCHEMA = {
     "description": "Configuration schema for matrix / scorecard charts (mode 13): rows by "
     "columns, each cell in a named state",
@@ -1293,3 +1419,9 @@ def get_matrix_schema() -> str:
 def get_section_map_schema() -> str:
     """Configuration schema documentation for section maps (a binary's sections and entropy)."""
     return json.dumps(SECTION_MAP_SCHEMA, indent=2)
+
+
+@mcp.resource("usecvislib://schemas/control-flow")
+def get_control_flow_schema() -> str:
+    """Configuration schema documentation for control flow graphs (basic blocks, call graph)."""
+    return json.dumps(CONTROL_FLOW_SCHEMA, indent=2)

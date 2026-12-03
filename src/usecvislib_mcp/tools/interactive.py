@@ -41,7 +41,21 @@ from ..server import mcp
 
 # Module options the interactive model honours (the picture it describes is drawn with them)
 OPTION_KEYS = frozenset(
-    {"mode", "view", "group_by", "collapse", "max_nodes", "keep", "keep_ids", "axis", "time_format"}
+    {
+        "mode",
+        "view",
+        "group_by",
+        "collapse",
+        "max_nodes",
+        "keep",
+        "keep_ids",
+        "axis",
+        "time_format",
+        "function",
+        "code",
+        "focus",
+        "radius",
+    }
 )
 
 
@@ -104,12 +118,14 @@ async def get_interactive_model(
     models), coverage (kill chains), impact (vuln trees), inversions
     (privilege gradients), cycles (dependency graphs), chains (MAESTRO),
     metrics (incident timelines), state and worst_state (matrices), band and
-    top_band (section maps), and facet_labels (the wording of filter values).
+    top_band (section maps), paths to dangerous calls and path_search (control
+    flow graphs: control-flow reachability, not data flow), and facet_labels
+    (the wording of filter values).
 
     Args:
         module: attack_tree, threat_model, attack_graph, privilege_gradient,
             component_diagram, dependency_graph, kill_chain, incident_timeline,
-            vuln_tree, maestro, matrix or section_map.
+            vuln_tree, maestro, matrix, control_flow or section_map.
         config: The module's configuration dict (as for its generate_* tool).
         style: SVG engine style preset (sv_default, sv_dark, ...); "" for the default.
         details: full (default), or minimal (labels, kinds, severity and structure).
@@ -118,7 +134,9 @@ async def get_interactive_model(
             critical_path), axis / time_format (incident_timeline: time, relative,
             ordinal / clock, relative, none), group_by / collapse / max_nodes
             (attack_graph, privilege_gradient), keep / keep_ids
-            (privilege_gradient). MAESTRO is always the graph view.
+            (privilege_gradient), view / function / code / focus / radius
+            (control_flow: function or callgraph, as for generate_control_flow).
+            MAESTRO is always the graph view.
 
     Returns:
         The model as JSON (schema: usecvislib/models/interactive_model.schema.json).
@@ -179,7 +197,7 @@ async def generate_html_report(
     Args:
         module: attack_tree, threat_model, attack_graph, privilege_gradient,
             component_diagram, dependency_graph, kill_chain, incident_timeline,
-            vuln_tree, maestro, matrix or section_map.
+            vuln_tree, maestro, matrix, control_flow or section_map.
         config: The module's configuration dict (as for its generate_* tool).
         title: Report title (default: the picture's title).
         classification: Banner at the top and bottom, e.g. "CONFIDENTIAL".
