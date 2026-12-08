@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
 Requires usecvislib 0.7.3 or later for the control flow tools (the other tools still work with 0.7.0).
 
 ### Added
