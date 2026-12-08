@@ -53,7 +53,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y graphviz
 
       - name: Install usecvislib from GitHub
-        run: pip install "usecvislib @ git+https://github.com/vulnex/usecvislib.git@v0.7.2"
+        run: pip install "usecvislib @ git+https://github.com/vulnex/usecvislib.git@v0.7.3"
 
       - name: Install dependencies
         run: pip install -e ".[dev]"

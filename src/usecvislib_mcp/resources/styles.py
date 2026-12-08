@@ -39,6 +39,7 @@ STYLE_CONFIG_MAP = {
     "maestro": "config_maestro.tml",
     "matrix": "config_matrix.tml",
     "section-map": "config_sectionmap.tml",
+    "control-flow": "config_controlflow.tml",
     "trend": "config_trend.tml",
 }
 

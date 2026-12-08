@@ -289,6 +289,11 @@ skip_no_section_map = pytest.mark.skipif(
     reason="usecvislib.SectionMap not available (usecvislib >= 0.7.0)",
 )
 
+skip_no_control_flow = pytest.mark.skipif(
+    not _can_import("ControlFlowGraph"),
+    reason="usecvislib.ControlFlowGraph not available (usecvislib >= 0.7.3)",
+)
+
 skip_no_export = pytest.mark.skipif(
     not _can_import("ComponentDiagram", "DependencyGraph", "PrivilegeGradient"),
     reason="Export tools require ComponentDiagram, DependencyGraph, and PrivilegeGradient",
@@ -563,6 +568,47 @@ def sample_maestro_config():
             }
         ],
         "catalog": {"mode": "auto"},
+    }
+
+
+@pytest.fixture
+def sample_control_flow_config():
+    """One function: a length check that can skip a memcpy, called from main after recv."""
+    return {
+        "cfg": {"name": "parse_packet", "entry": "parse_packet"},
+        "functions": [
+            {
+                "id": "main",
+                "blocks": [
+                    {"id": "m0", "calls": ["recv", "parse_packet"], "instructions": ["ret"]}
+                ],
+            },
+            {
+                "id": "parse_packet",
+                "address": "0x401000",
+                "blocks": [
+                    {
+                        "id": "b0",
+                        "address": "0x401000",
+                        "instructions": ["cmp esi, 0x40", "ja 0x401040"],
+                    },
+                    {
+                        "id": "b1",
+                        "address": "0x401010",
+                        "calls": ["memcpy"],
+                        "instructions": ["call memcpy"],
+                    },
+                    {"id": "b2", "address": "0x401040", "instructions": ["ret"]},
+                ],
+                "edges": [
+                    {"from": "b0", "to": "b2", "type": "true"},
+                    {"from": "b0", "to": "b1", "type": "false"},
+                    {"from": "b1", "to": "b2", "type": "fall"},
+                ],
+            },
+            {"id": "memcpy", "external": True, "library": "libc.so.6"},
+            {"id": "recv", "external": True, "library": "libc.so.6"},
+        ],
     }
 
 

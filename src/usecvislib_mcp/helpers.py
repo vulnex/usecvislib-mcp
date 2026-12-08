@@ -159,6 +159,7 @@ ALLOWED_ANALYSIS_METHODS = frozenset(
         "analyze_zone_influence",
         "get_zone_influence_matrix",
         "find_paths",
+        "find_function_paths",
         "find_attack_paths",
         "analyze_critical_nodes",
         "find_chokepoints",

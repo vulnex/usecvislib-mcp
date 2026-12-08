@@ -36,7 +36,7 @@ from ..helpers import (
 from ..output import OutputHandler
 from ..server import mcp
 
-DRIFT_TYPES = frozenset({"attack_graph", "privilege_gradient"})
+DRIFT_TYPES = frozenset({"attack_graph", "privilege_gradient", "control_flow"})
 MAX_SERIES = 20
 DRIFT_FORMATS = frozenset({"png", "pdf", "svg"})
 
@@ -109,7 +109,7 @@ async def compare_visualizations(
         viz_type: Visualization type — 'attack_tree', 'attack_graph',
                   'threat_model', 'privilege_gradient', 'component_diagram',
                   'dependency_graph', 'kill_chain', 'incident_timeline',
-                  'vuln_tree', 'maestro', or 'matrix'.
+                  'vuln_tree', 'maestro', 'matrix', or 'control_flow'.
 
     Returns:
         JSON with change summary (added/removed/modified counts)
@@ -153,7 +153,7 @@ async def compare_series(
         viz_type: Visualization type, as for compare_visualizations: 'attack_tree',
                   'attack_graph', 'threat_model', 'privilege_gradient',
                   'component_diagram', 'dependency_graph', 'kill_chain',
-                  'incident_timeline', 'vuln_tree', 'maestro', or 'matrix'.
+                  'incident_timeline', 'vuln_tree', 'maestro', 'matrix', or 'control_flow'.
         labels: Optional names for the versions (e.g. dates), one per config;
                 default v1, v2, ...
         ignore_paths: Path prefixes to ignore in every comparison (e.g. ['metadata']).
@@ -206,20 +206,25 @@ async def render_drift(
     max_nodes: int | None = None,
     keep: str = "",
     keep_ids: list[str] | None = None,
+    view: str = "function",
+    function: str = "",
 ) -> str:
-    """Draw the drift between two versions of an attack graph or privilege gradient.
+    """Draw the drift between two versions of an attack graph, privilege gradient
+    or control flow graph.
 
     One picture of the merged graph: added elements outlined in pink-red with
     '+', removed ones faded grey and dashed with '−', modified ones outlined in
     violet with '~' (diff_colors changes the colors). For privilege
     gradients, tiering violations are compared too: new ones are labelled
     'NEW INVERSION', fixed ones 'FIXED INVERSION', and ones whose severity or
-    trust gap changed '~ INVERSION (old → new)'.
+    trust gap changed '~ INVERSION (old → new)'. For control flow graphs,
+    blocks are matched by function and address (then id); a block is modified
+    when its instructions, calls or out-edges changed (e.g. a patched check).
 
     Args:
         old_config: The earlier version.
         new_config: The later version.
-        viz_type: 'attack_graph' or 'privilege_gradient'.
+        viz_type: 'attack_graph', 'privilege_gradient' or 'control_flow'.
         format: png, pdf, or svg.
         render_engine: graphviz (default) or svg.
         style: Style preset of the module ('' for the engine's default).
@@ -232,6 +237,9 @@ async def render_drift(
         keep, keep_ids: Privilege gradients: components kept drawn next to their
                collapsed group; keep='inversions' also keeps the endpoints of new,
                fixed and changed inversions.
+        view, function: Control flow graphs: the view drawn (function or
+               callgraph) and, for the function view, the function (default:
+               the entry).
 
     Returns:
         JSON with 'summary' (added/removed/modified/total), 'has_changes',
@@ -251,8 +259,15 @@ async def render_drift(
                 f"Allowed: {', '.join(sorted(RENDER_ENGINES))}"
             )
         options = grouping_options(group_by, collapse, max_nodes, keep, keep_ids)
-        if viz_type == "attack_graph" and ("keep" in options or "keep_ids" in options):
+        if viz_type != "privilege_gradient" and ("keep" in options or "keep_ids" in options):
             raise ValueError("keep and keep_ids apply to privilege gradients only")
+        module_options = None
+        if viz_type == "control_flow":
+            if options:
+                raise ValueError("Grouping options apply to attack graphs and privilege gradients")
+            module_options = {"view": view}
+            if function:
+                module_options["function"] = function
         check_rate_limit("render_drift")
         handler = OutputHandler()
         output_path = handler.make_output_path(f"drift_{viz_type}", format)
@@ -272,6 +287,7 @@ async def render_drift(
                         diff_colors=diff_colors,
                         ignore_paths=ignore_paths,
                         show_unchanged=show_unchanged,
+                        module_options=module_options,
                         **options,
                     )
 
